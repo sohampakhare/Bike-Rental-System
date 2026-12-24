@@ -4,6 +4,7 @@ from django.db import transaction
 from .forms import RegisterForm
 from .models import UserProfile
 from django.contrib.auth import authenticate, login,logout
+from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect
 
 
@@ -68,12 +69,32 @@ def user_login(request):
 
 #home page..
 
+@login_required
 def home(request):
+    profile = request.user.userprofile
+
+    if profile.role == 'OWNER':
+        return redirect('owner_dashboard')
+
+    elif profile.role == 'CUSTOMER':
+        return redirect('customer_dashboard')
+
     return render(request, 'accounts/home.html', {
-        'profile': request.user.userprofile
+        'profile': profile
     })
+
 
 
 def user_logout(request):
     logout(request)
     return redirect('login')
+
+
+@login_required
+def owner_dashboard(request):
+    return render(request, 'accounts/owner_dashboard.html')
+
+
+@login_required
+def customer_dashboard(request):
+    return render(request, 'accounts/customer_dashboard.html')

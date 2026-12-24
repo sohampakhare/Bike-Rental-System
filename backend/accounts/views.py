@@ -90,11 +90,24 @@ def user_logout(request):
     return redirect('login')
 
 
+
 @login_required
 def owner_dashboard(request):
+
+    profile = request.user.userprofile
+
+    if profile.role != 'OWNER':
+        return redirect('home')
+
     return render(request, 'accounts/owner_dashboard.html')
 
 
 @login_required
 def customer_dashboard(request):
+
+    profile = request.user.userprofile
+
+    if profile.role != 'CUSTOMER':
+        return redirect('home')
+
     return render(request, 'accounts/customer_dashboard.html')

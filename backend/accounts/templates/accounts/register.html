@@ -1,0 +1,24 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Register - Smart Bike Rental</title>
+</head>
+<body>
+
+    <h1>Smart Bike Rental System</h1>
+    <h2>Create Your Account</h2>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <button type="submit">Register</button>
+    </form>
+
+    <p>Already have an account? Login soon!</p>
+
+</body>
+</html>
+python manage.py runserver

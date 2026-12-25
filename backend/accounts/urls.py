@@ -23,6 +23,25 @@ urlpatterns = [
     path('bike/<int:pk>/', views.bike_detail, name='bike_detail'),
     path('bike/<int:pk>/book/', views.create_booking,  name='create_booking'),
 
+
+    path(
+    'owner/booking-requests/',
+    views.owner_booking_requests,
+    name='owner_booking_requests'
+),
+
+path(
+    'owner/booking/<int:pk>/accept/',
+    views.accept_booking,
+    name='accept_booking'
+),
+
+path(
+    'owner/booking/<int:pk>/reject/',
+    views.reject_booking,
+    name='reject_booking'
+),
+
 ]
 
 

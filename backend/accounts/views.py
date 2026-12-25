@@ -430,3 +430,89 @@ def create_booking(request, pk):
             'bike': bike
         }
     )
+
+
+
+# Owner Booking Requests
+@login_required
+def owner_booking_requests(request):
+
+    if request.user.is_superuser:
+        return redirect('/admin/')
+
+    if not hasattr(request.user, 'userprofile'):
+        return redirect('home')
+
+    if request.user.userprofile.role != 'OWNER':
+        return redirect_user(request.user)
+
+    bookings = Booking.objects.filter(
+        bike__owner=request.user.userprofile
+    ).select_related(
+        'bike',
+        'customer__user'
+    ).order_by('-created_at')
+
+    context = {
+        'bookings': bookings,
+        'total_requests': bookings.filter(status='PENDING').count(),
+    }
+
+    return render(
+        request,
+        'accounts/owner_booking_requests.html',
+        context
+    )
+
+# Accept Booking Request
+@login_required
+@require_POST
+def accept_booking(request, pk):
+
+    if request.user.is_superuser:
+        return redirect('/admin/')
+
+    if not hasattr(request.user, 'userprofile'):
+        return redirect('home')
+
+    if request.user.userprofile.role != 'OWNER':
+        return redirect_user(request.user)
+
+    booking = get_object_or_404(
+        Booking,
+        pk=pk,
+        bike__owner=request.user.userprofile
+    )
+
+    if booking.status == 'PENDING':
+        booking.status = 'CONFIRMED'
+        booking.save(update_fields=['status'])
+
+    return redirect('owner_booking_requests')
+
+
+# Reject Booking Request
+@login_required
+@require_POST
+def reject_booking(request, pk):
+
+    if request.user.is_superuser:
+        return redirect('/admin/')
+
+    if not hasattr(request.user, 'userprofile'):
+        return redirect('home')
+
+    if request.user.userprofile.role != 'OWNER':
+        return redirect_user(request.user)
+
+    booking = get_object_or_404(
+        Booking,
+        pk=pk,
+        bike__owner=request.user.userprofile
+    )
+
+    if booking.status == 'PENDING':
+        booking.status = 'REJECTED'
+        booking.save(update_fields=['status'])
+
+    return redirect('owner_booking_requests')

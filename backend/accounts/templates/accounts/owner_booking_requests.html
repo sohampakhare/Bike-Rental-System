@@ -1,0 +1,394 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Booking Requests | SmartRide</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #F7F8FA;
+            color: #101828;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 250px;
+            background: #101828;
+            color: white;
+            padding: 30px 20px;
+            position: fixed;
+            height: 100vh;
+        }
+
+        .logo {
+            font-size: 23px;
+            font-weight: 800;
+            margin-bottom: 45px;
+        }
+
+        .logo span {
+            color: #FF6B35;
+        }
+
+        .nav-title {
+            color: #98A2B3;
+            font-size: 11px;
+            margin-bottom: 15px;
+            letter-spacing: 1px;
+        }
+
+        .nav a {
+            display: block;
+            padding: 13px 15px;
+            color: #D0D5DD;
+            text-decoration: none;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .nav a.active,
+        .nav a:hover {
+            background: #FF6B35;
+            color: white;
+        }
+
+        .logout {
+            position: absolute;
+            bottom: 30px;
+            left: 20px;
+            right: 20px;
+        }
+
+        .logout a {
+            display: block;
+            padding: 12px;
+            color: #FF8A65;
+            text-decoration: none;
+            border: 1px solid #344054;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .main {
+            margin-left: 250px;
+            width: calc(100% - 250px);
+            padding: 35px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .topbar h1 {
+            font-size: 26px;
+            font-weight: 800;
+        }
+
+        .topbar p {
+            color: #667085;
+            margin-top: 7px;
+            font-size: 14px;
+        }
+
+        .profile {
+            background: white;
+            padding: 12px 18px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .summary {
+            background: #101828;
+            color: white;
+            padding: 25px;
+            border-radius: 14px;
+            margin-bottom: 30px;
+        }
+
+        .summary p {
+            color: #D0D5DD;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .summary h2 {
+            font-size: 30px;
+        }
+
+        .section-title {
+            font-size: 19px;
+            margin-bottom: 20px;
+        }
+
+        .booking-card {
+            background: white;
+            padding: 25px;
+            border: 1px solid #EAECF0;
+            border-radius: 13px;
+            margin-bottom: 20px;
+        }
+
+        .booking-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .booking-header h3 {
+            font-size: 18px;
+        }
+
+        .status {
+            padding: 7px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .pending {
+            background: #FFF4E5;
+            color: #B54708;
+        }
+
+        .confirmed {
+            background: #ECFDF3;
+            color: #027A48;
+        }
+
+        .rejected, .cancelled {
+            background: #FEF3F2;
+            color: #B42318;
+        }
+
+        .completed {
+            background: #EFF8FF;
+            color: #175CD3;
+        }
+
+        .details {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .detail p {
+            color: #667085;
+            font-size: 12px;
+            margin-bottom: 7px;
+        }
+
+        .detail h4 {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        .actions button {
+            border: 0;
+            padding: 11px 20px;
+            border-radius: 7px;
+            color: white;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .accept {
+            background: #16A34A;
+        }
+
+        .reject {
+            background: #DC2626;
+        }
+
+        .empty {
+            background: white;
+            border: 1px solid #EAECF0;
+            padding: 40px;
+            text-align: center;
+            border-radius: 13px;
+            color: #667085;
+        }
+
+        @media(max-width: 850px) {
+            .sidebar {
+                width: 190px;
+            }
+
+            .main {
+                margin-left: 190px;
+                width: calc(100% - 190px);
+                padding: 20px;
+            }
+
+            .details {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media(max-width: 550px) {
+            .details {
+                grid-template-columns: 1fr;
+            }
+
+            .topbar {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+
+        <div class="logo">Smart<span>Ride.</span></div>
+
+        <p class="nav-title">OWNER MENU</p>
+
+        <nav class="nav">
+            <a href="{% url 'owner_dashboard' %}">▦ &nbsp; Dashboard</a>
+            <a href="{% url 'my_bikes' %}">🏍 &nbsp; My Bikes</a>
+            <a href="{% url 'add_bike' %}">＋ &nbsp; Add New Bike</a>
+            <a href="{% url 'owner_booking_requests' %}" class="active">▤ &nbsp; Booking Requests</a>
+            <a href="#history">◷ &nbsp; Rental History</a>
+            <a href="#profile">👤 &nbsp; My Profile</a>
+        </nav>
+
+        <div class="logout">
+            <a href="{% url 'logout' %}">↪ &nbsp; Logout</a>
+        </div>
+
+    </aside>
+
+    <main class="main">
+
+        <header class="topbar">
+            <div>
+                <h1>Booking Requests</h1>
+                <p>Review and manage customer rental requests.</p>
+            </div>
+
+            <div class="profile">
+                👤 {{ request.user.username }}
+            </div>
+        </header>
+
+        <section class="summary">
+            <p>Total Pending Requests</p>
+            <h2>{{ total_requests }}</h2>
+        </section>
+
+        <h2 class="section-title">All Booking Requests</h2>
+
+        {% for booking in bookings %}
+
+        <div class="booking-card">
+
+            <div class="booking-header">
+                <h3>{{ booking.bike.brand }} {{ booking.bike.bike_name }}</h3>
+
+                <span class="status {{ booking.status|lower }}">
+                    {{ booking.get_status_display }}
+                </span>
+            </div>
+
+            <div class="details">
+
+                <div class="detail">
+                    <p>Customer</p>
+                    <h4>{{ booking.customer.user.username }}</h4>
+                </div>
+
+                <div class="detail">
+                    <p>Pickup Date</p>
+                    <h4>{{ booking.start_date }}</h4>
+                </div>
+
+                <div class="detail">
+                    <p>Return Date</p>
+                    <h4>{{ booking.end_date }}</h4>
+                </div>
+
+                <div class="detail">
+                    <p>Total Days</p>
+                    <h4>{{ booking.total_days }} Days</h4>
+                </div>
+
+                <div class="detail">
+                    <p>Rental Amount</p>
+                    <h4>₹{{ booking.rent_amount }}</h4>
+                </div>
+
+                <div class="detail">
+                    <p>Total Amount</p>
+                    <h4>₹{{ booking.total_amount }}</h4>
+                </div>
+
+            </div>
+
+            {% if booking.status == 'PENDING' %}
+
+            <div class="actions">
+
+                <form method="POST" action="{% url 'accept_booking' booking.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" class="accept">✓ Accept</button>
+                </form>
+
+                <form method="POST" action="{% url 'reject_booking' booking.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" class="reject">✕ Reject</button>
+                </form>
+
+            </div>
+
+            {% endif %}
+
+        </div>
+
+        {% empty %}
+
+        <div class="empty">
+            <h3>No Booking Requests Yet</h3>
+            <p style="margin-top:10px;">Customer booking requests will appear here.</p>
+        </div>
+
+        {% endfor %}
+
+    </main>
+
+</div>
+
+</body>
+</html>

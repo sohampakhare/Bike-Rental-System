@@ -259,7 +259,7 @@
             <a href="/owner-dashboard/" class="active">▦ &nbsp; Dashboard</a>
             <a href="#my-bikes">🏍 &nbsp; My Bikes</a>
             <a href="#add-bike">＋ &nbsp; Add New Bike</a>
-            <a href="#bookings">▤ &nbsp; Booking Requests</a>
+            <a href="{% url 'owner_booking_requests' %}">▤ &nbsp; Booking Requests</a>
             <a href="#history">◷ &nbsp; Rental History</a>
             <a href="#profile">👤 &nbsp; My Profile</a>
         </nav>
@@ -335,7 +335,7 @@
             <div class="action-card" id="bookings">
                 <h3>▤ Booking Requests</h3>
                 <p>Review customer requests and manage rental bookings.</p>
-                <a href="#">View Requests →</a>
+                <a href="{% url 'owner_booking_requests' %}">View Requests →</a>
             </div>
 
             <div class="action-card" id="history">

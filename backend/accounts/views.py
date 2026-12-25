@@ -315,3 +315,19 @@ def delete_bike(request, pk):
     bike.delete()
 
     return redirect('my_bikes')
+
+# Bike Details Page
+def bike_detail(request, pk):
+
+    bike = get_object_or_404(
+        Bike,
+        pk=pk,
+        approval_status='APPROVED',
+        is_active=True
+    )
+
+    return render(
+        request,
+        'accounts/bike_detail.html',
+        {'bike': bike}
+    )

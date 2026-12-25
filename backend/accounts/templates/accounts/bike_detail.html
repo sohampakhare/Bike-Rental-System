@@ -1,0 +1,303 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ bike.brand }} {{ bike.bike_name }} | Bike Rental</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background: #F7F8FA;
+            color: #101828;
+        }
+
+        nav {
+            background: #101828;
+            padding: 20px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            color: white;
+            font-size: 23px;
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        .logo span {
+            color: #FF6B35;
+        }
+
+        .back {
+            color: white;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .container {
+            max-width: 1150px;
+            margin: 45px auto;
+            padding: 0 20px;
+        }
+
+        .breadcrumb {
+            color: #667085;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 35px;
+            align-items: start;
+        }
+
+        .bike-image {
+            width: 100%;
+            height: 430px;
+            object-fit: cover;
+            border-radius: 18px;
+            background: #EAECF0;
+        }
+
+        .bike-info, .booking-card {
+            background: white;
+            padding: 30px;
+            border-radius: 18px;
+            box-shadow: 0 5px 25px rgba(16,24,40,0.05);
+        }
+
+        .category {
+            display: inline-block;
+            background: #FFF0E9;
+            color: #FF6B35;
+            padding: 7px 13px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        h1 {
+            font-size: 30px;
+            margin-bottom: 8px;
+        }
+
+        .brand {
+            color: #667085;
+            margin-bottom: 22px;
+        }
+
+        .specs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 25px 0;
+        }
+
+        .spec {
+            background: #F7F8FA;
+            padding: 17px;
+            border-radius: 12px;
+        }
+
+        .spec small {
+            display: block;
+            color: #667085;
+            margin-bottom: 7px;
+        }
+
+        .spec strong {
+            font-size: 15px;
+        }
+
+        .description {
+            color: #667085;
+            line-height: 1.7;
+            margin-top: 12px;
+        }
+
+        .booking-card h2 {
+            font-size: 21px;
+            margin-bottom: 20px;
+        }
+
+        .price {
+            font-size: 32px;
+            font-weight: 800;
+            margin-bottom: 5px;
+        }
+
+        .price span {
+            font-size: 14px;
+            color: #667085;
+            font-weight: 400;
+        }
+
+        .deposit {
+            color: #667085;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        .location {
+            background: #F7F8FA;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .note {
+            color: #667085;
+            font-size: 13px;
+            line-height: 1.6;
+            margin-top: 15px;
+        }
+
+        .login-btn {
+            display: block;
+            width: 100%;
+            text-align: center;
+            background: #FF6B35;
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 700;
+            margin-top: 20px;
+        }
+
+        .login-btn:hover {
+            background: #e95725;
+        }
+
+        @media(max-width: 768px) {
+            .detail-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .bike-image {
+                height: 280px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav>
+    <a href="{% url 'home' %}" class="logo">Ride<span>On.</span></a>
+    <a href="{% url 'home' %}" class="back">← Back to Bikes</a>
+</nav>
+
+<div class="container">
+
+    <div class="breadcrumb">
+        Home / Bikes / {{ bike.bike_name }}
+    </div>
+
+    <div class="detail-grid">
+
+        <div>
+            {% if bike.image %}
+                <img src="{{ bike.image.url }}" class="bike-image" alt="{{ bike.bike_name }}">
+            {% else %}
+                <div class="bike-image" style="display:flex;align-items:center;justify-content:center;color:#667085;">
+                    No Bike Image Available
+                </div>
+            {% endif %}
+
+            <div class="bike-info" style="margin-top:25px;">
+                <span class="category">{{ bike.get_category_display }}</span>
+
+                <h1>{{ bike.bike_name }}</h1>
+                <p class="brand">{{ bike.brand }}</p>
+
+                <div class="specs">
+                    <div class="spec">
+                        <small>Model Year</small>
+                        <strong>{{ bike.model_year }}</strong>
+                    </div>
+
+                    <div class="spec">
+                        <small>Mileage</small>
+                        <strong>{{ bike.mileage }} km/l</strong>
+                    </div>
+
+                    <div class="spec">
+                        <small>Category</small>
+                        <strong>{{ bike.get_category_display }}</strong>
+                    </div>
+
+                    <div class="spec">
+                        <small>Location</small>
+                        <strong>{{ bike.location }}</strong>
+                    </div>
+                </div>
+
+                <h3>About this Bike</h3>
+                <p class="description">{{ bike.description }}</p>
+            </div>
+        </div>
+
+        <div class="booking-card">
+            <h2>Rental Information</h2>
+
+            <div class="price">
+                ₹{{ bike.rent_per_day }}
+                <span>/ day</span>
+            </div>
+
+            <p class="deposit">
+                Security Deposit: ₹{{ bike.security_deposit }}
+            </p>
+
+            <div class="location">
+                📍 <strong>Pickup Location</strong><br>
+                {{ bike.location }}
+            </div>
+
+            {% if user.is_authenticated %}
+                <p class="note">
+                    Booking functionality will be available here. You can proceed once the booking module is connected.
+                </p>
+            {% else %}
+                <p class="note">
+                    Please login to your account to rent this bike.
+                </p>
+
+                <a href="{% url 'login' %}" class="login-btn">
+                    Login to Book
+                </a>
+            {% endif %}
+
+            <p class="note">
+                * Security deposit and rental charges are subject to the booking terms.
+            </p>
+        </div>
+
+    </div>
+</div>
+
+</body>
+</html>

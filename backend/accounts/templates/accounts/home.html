@@ -153,6 +153,13 @@
             padding:10px 13px;
             font-size:12px;
             font-weight:700;
+            transition:.2s;
+        }
+
+        .details:hover {
+            background:#FF6B35;
+            color:white;
+            border-color:#FF6B35;
         }
 
         .empty {
@@ -205,20 +212,20 @@
 <body>
 
 <nav class="navbar">
-    <a href="/" class="logo">SMART<span>BIKE.</span></a>
+    <a href="{% url 'home' %}" class="logo">SMART<span>BIKE.</span></a>
 
     <div class="nav-links">
-        <a href="/">Home</a>
+        <a href="{% url 'home' %}">Home</a>
         <a href="#bikes">Browse Bikes</a>
         <a href="#how">How It Works</a>
     </div>
 
     <div class="nav-actions">
         {% if user.is_authenticated %}
-            <a href="/logout/">Logout</a>
+            <a href="{% url 'logout' %}">Logout</a>
         {% else %}
-            <a href="/login/">Sign In</a>
-            <a href="/register/" class="btn">Get Started</a>
+            <a href="{% url 'login' %}">Sign In</a>
+            <a href="{% url 'register' %}" class="btn">Get Started</a>
         {% endif %}
     </div>
 </nav>
@@ -235,27 +242,29 @@
     </div>
 </section>
 
-<form class="search-box" method="GET" action="#bikes">
+<form class="search-box" method="GET" action="{% url 'home' %}#bikes">
     <div>
         <label>BIKE NAME / BRAND</label>
-        <input type="text" name="q" placeholder="Search bikes...">
+        <input type="text" name="q" placeholder="Search bikes..."
+               value="{{ request.GET.q }}">
     </div>
 
     <div>
         <label>CATEGORY</label>
         <select name="category">
             <option value="">All Categories</option>
-            <option value="SPORTS">Sports</option>
-            <option value="CRUISER">Cruiser</option>
-            <option value="SCOOTER">Scooter</option>
-            <option value="ELECTRIC">Electric</option>
-            <option value="STANDARD">Standard</option>
+            <option value="SPORTS" {% if request.GET.category == 'SPORTS' %}selected{% endif %}>Sports</option>
+            <option value="CRUISER" {% if request.GET.category == 'CRUISER' %}selected{% endif %}>Cruiser</option>
+            <option value="SCOOTER" {% if request.GET.category == 'SCOOTER' %}selected{% endif %}>Scooter</option>
+            <option value="ELECTRIC" {% if request.GET.category == 'ELECTRIC' %}selected{% endif %}>Electric</option>
+            <option value="STANDARD" {% if request.GET.category == 'STANDARD' %}selected{% endif %}>Standard</option>
         </select>
     </div>
 
     <div>
         <label>LOCATION</label>
-        <input type="text" name="location" placeholder="Enter location">
+        <input type="text" name="location" placeholder="Enter location"
+               value="{{ request.GET.location }}">
     </div>
 
     <button class="btn" type="submit">Search Bikes →</button>
@@ -275,7 +284,9 @@
             <div class="bike-card">
 
                 {% if bike.image %}
-                    <img class="bike-image" src="{{ bike.image.url }}" alt="{{ bike.bike_name }}">
+                    <img class="bike-image"
+                         src="{{ bike.image.url }}"
+                         alt="{{ bike.bike_name }}">
                 {% else %}
                     <div class="bike-image"></div>
                 {% endif %}
@@ -291,11 +302,10 @@
                             <small>/ day</small>
                         </span>
 
-                        {% if user.is_authenticated %}
-                            <a class="details" href="/login/">View Details</a>
-                        {% else %}
-                            <a class="details" href="/login/">View Details</a>
-                        {% endif %}
+                        <a class="details"
+                           href="{% url 'bike_detail' bike.pk %}">
+                            View Details →
+                        </a>
                     </div>
                 </div>
             </div>

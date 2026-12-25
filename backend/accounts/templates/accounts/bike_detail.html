@@ -38,9 +38,7 @@
             text-decoration: none;
         }
 
-        .logo span {
-            color: #FF6B35;
-        }
+        .logo span { color: #FF6B35; }
 
         .back {
             color: white;
@@ -75,7 +73,7 @@
             background: #EAECF0;
         }
 
-        .bike-info, .booking-card {
+        .bike-info, .booking-card, .reviews-card {
             background: white;
             padding: 30px;
             border-radius: 18px;
@@ -122,9 +120,7 @@
             margin-bottom: 7px;
         }
 
-        .spec strong {
-            font-size: 15px;
-        }
+        .spec strong { font-size: 15px; }
 
         .description {
             color: #667085;
@@ -183,22 +179,84 @@
             margin-top: 20px;
         }
 
-        .login-btn:hover {
-            background: #e95725;
+        .login-btn:hover { background: #e95725; }
+
+        /* Reviews Section */
+
+        .reviews-card {
+            margin-top: 30px;
+        }
+
+        .reviews-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .reviews-heading h2 {
+            font-size: 22px;
+        }
+
+        .rating-summary {
+            background: #FFF7ED;
+            padding: 15px 20px;
+            border-radius: 12px;
+        }
+
+        .average-rating {
+            color: #FF6B35;
+            font-size: 25px;
+            font-weight: 800;
+        }
+
+        .stars {
+            color: #F59E0B;
+            letter-spacing: 2px;
+            font-size: 18px;
+        }
+
+        .review-count {
+            color: #667085;
+            font-size: 13px;
+            margin-top: 5px;
+        }
+
+        .review-item {
+            border-top: 1px solid #EAECF0;
+            padding: 22px 0;
+        }
+
+        .review-user {
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .review-comment {
+            color: #667085;
+            line-height: 1.7;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+
+        .review-date {
+            color: #98A2B3;
+            font-size: 12px;
+            margin-top: 10px;
+        }
+
+        .no-reviews {
+            text-align: center;
+            padding: 30px 10px;
+            color: #667085;
         }
 
         @media(max-width: 768px) {
-            .detail-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .bike-image {
-                height: 280px;
-            }
-
-            h1 {
-                font-size: 24px;
-            }
+            .detail-grid { grid-template-columns: 1fr; }
+            .bike-image { height: 280px; }
+            h1 { font-size: 24px; }
         }
     </style>
 </head>
@@ -277,24 +335,17 @@
                 {{ bike.location }}
             </div>
 
-           {% if user.is_authenticated %}
-
+            {% if user.is_authenticated %}
                 {% if user.userprofile.role == 'CUSTOMER' %}
-
                     <a href="{% url 'create_booking' bike.pk %}" class="login-btn">
                         Book Now →
                     </a>
-
                 {% else %}
-
                     <p class="note">
                         Only customers can book bikes. Please login with a customer account.
                     </p>
-
                 {% endif %}
-
             {% else %}
-
                 <p class="note">
                     Please login to your customer account to rent this bike.
                 </p>
@@ -302,14 +353,78 @@
                 <a href="{% url 'login' %}" class="login-btn">
                     Login to Book
                 </a>
-
             {% endif %}
+
             <p class="note">
                 * Security deposit and rental charges are subject to the booking terms.
             </p>
         </div>
 
     </div>
+
+    <!-- Customer Reviews -->
+
+    <div class="reviews-card">
+
+        <div class="reviews-heading">
+            <h2>Customer Reviews</h2>
+
+            <div class="rating-summary">
+                <div class="average-rating">
+                    ⭐ {{ average_rating|floatformat:1 }} / 5
+                </div>
+
+                <div class="review-count">
+                    {{ total_reviews }} Customer Reviews
+                </div>
+            </div>
+        </div>
+
+        {% if reviews %}
+
+            {% for review in reviews %}
+
+                <div class="review-item">
+
+                    <div class="review-user">
+                        {{ review.booking.customer.user.username }}
+                    </div>
+
+                    <div class="stars">
+                        {% for i in "12345" %}
+                            {% if forloop.counter <= review.rating %}
+                                ★
+                            {% else %}
+                                ☆
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+
+                    {% if review.comment %}
+                        <p class="review-comment">
+                            {{ review.comment }}
+                        </p>
+                    {% endif %}
+
+                    <p class="review-date">
+                        {{ review.created_at|date:"d M Y" }}
+                    </p>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="no-reviews">
+                <h3>No Reviews Yet</h3>
+                <p>Be the first customer to review this bike!</p>
+            </div>
+
+        {% endif %}
+
+    </div>
+
 </div>
 
 </body>

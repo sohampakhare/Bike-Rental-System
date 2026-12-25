@@ -3,7 +3,7 @@ from django.contrib.auth.models import User
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
-from django.db.models import Q,Sum
+from django.db.models import Q,Sum,Avg
 from django.shortcuts import render, redirect, get_object_or_404
 
 from .models import UserProfile, Bike, Booking, Review
@@ -340,10 +340,27 @@ def bike_detail(request, pk):
         is_active=True
     )
 
+    reviews = Review.objects.filter(
+        booking__bike=bike
+    ).select_related(
+        'booking__customer__user'
+    ).order_by('-created_at')
+
+    average_rating = reviews.aggregate(
+        average=Avg('rating')
+    )['average'] or 0
+
+    context = {
+        'bike': bike,
+        'reviews': reviews,
+        'average_rating': round(average_rating, 1),
+        'total_reviews': reviews.count(),
+    }
+
     return render(
         request,
         'accounts/bike_detail.html',
-        {'bike': bike}
+        context
     )
 
 

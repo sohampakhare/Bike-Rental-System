@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -9,11 +8,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
 
         body {
             font-family: 'Inter', sans-serif;
@@ -36,9 +31,7 @@
             margin-bottom: 40px;
         }
 
-        .logo span {
-            color: #FF6B35;
-        }
+        .logo span { color: #FF6B35; }
 
         .sidebar a {
             display: block;
@@ -51,16 +44,12 @@
             transition: 0.3s;
         }
 
-        .sidebar a:hover,
-        .sidebar a.active {
+        .sidebar a:hover, .sidebar a.active {
             background: #FF6B35;
             color: white;
         }
 
-        .main {
-            margin-left: 250px;
-            padding: 40px;
-        }
+        .main { margin-left: 250px; padding: 40px; }
 
         .topbar {
             display: flex;
@@ -69,9 +58,7 @@
             margin-bottom: 35px;
         }
 
-        .topbar h1 {
-            font-size: 28px;
-        }
+        .topbar h1 { font-size: 28px; }
 
         .welcome {
             background: #101828;
@@ -81,10 +68,7 @@
             margin-bottom: 30px;
         }
 
-        .welcome h2 {
-            font-size: 25px;
-            margin-bottom: 12px;
-        }
+        .welcome h2 { font-size: 25px; margin-bottom: 12px; }
 
         .welcome p {
             color: #D0D5DD;
@@ -104,10 +88,7 @@
             font-weight: 600;
         }
 
-        .section-title {
-            font-size: 20px;
-            margin-bottom: 20px;
-        }
+        .section-title { font-size: 20px; margin-bottom: 20px; }
 
         .cards {
             display: grid;
@@ -123,19 +104,11 @@
             transition: 0.3s;
         }
 
-        .card:hover {
-            transform: translateY(-4px);
-        }
+        .card:hover { transform: translateY(-4px); }
 
-        .card .icon {
-            font-size: 28px;
-            margin-bottom: 15px;
-        }
+        .card .icon { font-size: 28px; margin-bottom: 15px; }
 
-        .card h3 {
-            font-size: 17px;
-            margin-bottom: 10px;
-        }
+        .card h3 { font-size: 17px; margin-bottom: 10px; }
 
         .card p {
             color: #667085;
@@ -151,6 +124,8 @@
             font-weight: 600;
         }
 
+        .card a:hover { color: #E65320; }
+
         @media(max-width: 768px) {
             .sidebar {
                 width: 100%;
@@ -158,14 +133,9 @@
                 position: relative;
             }
 
-            .main {
-                margin-left: 0;
-                padding: 20px;
-            }
+            .main { margin-left: 0; padding: 20px; }
 
-            .cards {
-                grid-template-columns: 1fr;
-            }
+            .cards { grid-template-columns: 1fr; }
 
             .topbar {
                 align-items: flex-start;
@@ -179,19 +149,13 @@
 <body>
 
 <aside class="sidebar">
-
     <div class="logo">Smart<span>Ride</span></div>
 
     <a href="{% url 'customer_dashboard' %}" class="active">▦ &nbsp; Dashboard</a>
-
     <a href="{% url 'home' %}">🏍 &nbsp; Browse Bikes</a>
-     <a href="{% url 'customer_bookings' %}">📅 &nbsp; My Bookings</a>
-
+    <a href="{% url 'customer_bookings' %}">📅 &nbsp; My Bookings</a>
     <a href="{% url 'customer_profile' %}">♙ &nbsp; My Profile</a>
-
     <a href="{% url 'logout' %}">↪ &nbsp; Logout</a>
-   
-
 </aside>
 
 <main class="main">
@@ -229,14 +193,14 @@
             <div class="icon">📅</div>
             <h3>My Bookings</h3>
             <p>View your rental booking requests and their current status.</p>
-            <a href="#">Coming Soon</a>
+            <a href="{% url 'customer_bookings' %}">View My Bookings →</a>
         </div>
 
         <div class="card">
             <div class="icon">📋</div>
             <h3>Booking History</h3>
-            <p>Check your previous and completed bike rentals.</p>
-            <a href="#">Coming Soon</a>
+            <p>Check your previous, cancelled and completed bike rentals.</p>
+            <a href="{% url 'customer_bookings' %}">View Booking History →</a>
         </div>
 
         <div class="card">

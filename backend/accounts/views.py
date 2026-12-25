@@ -3,7 +3,7 @@ from django.contrib.auth.models import User
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import Q,Sum
 from django.shortcuts import render, redirect, get_object_or_404
 
 from .models import UserProfile, Bike, Booking
@@ -147,12 +147,26 @@ def owner_dashboard(request):
         owner=request.user.userprofile
     )
 
+    owner_bookings = Booking.objects.filter(
+        bike__owner=request.user.userprofile
+    )
+
     context = {
         'total_bikes': owner_bikes.count(),
+
         'active_bikes': owner_bikes.filter(
-            is_active=True,
-            approval_status='APPROVED'
+            is_active=True
         ).count(),
+
+        'pending_requests': owner_bookings.filter(
+            status='PENDING'
+        ).count(),
+
+        'total_earnings': owner_bookings.filter(
+            status='COMPLETED'
+        ).aggregate(
+            total=Sum('rent_amount')
+        )['total'] or 0,
     }
 
     return render(
@@ -516,3 +530,38 @@ def reject_booking(request, pk):
         booking.save(update_fields=['status'])
 
     return redirect('owner_booking_requests')
+
+# Owner Rental History
+@login_required
+def owner_rental_history(request):
+
+    if request.user.is_superuser:
+        return redirect('/admin/')
+
+    if not hasattr(request.user, 'userprofile'):
+        return redirect('home')
+
+    if request.user.userprofile.role != 'OWNER':
+        return redirect_user(request.user)
+
+    bookings = Booking.objects.filter(
+        bike__owner=request.user.userprofile
+    ).exclude(
+        status='PENDING'
+    ).select_related(
+        'bike',
+        'customer__user'
+    ).order_by('-created_at')
+
+    context = {
+        'bookings': bookings,
+        'total_bookings': bookings.count(),
+        'completed_bookings': bookings.filter(status='COMPLETED').count(),
+        'confirmed_bookings': bookings.filter(status='CONFIRMED').count(),
+    }
+
+    return render(
+        request,
+        'accounts/owner_rental_history.html',
+        context
+    )

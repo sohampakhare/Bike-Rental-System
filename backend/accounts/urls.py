@@ -42,6 +42,12 @@ path(
     name='reject_booking'
 ),
 
+path(
+    'owner/rental-history/',
+    views.owner_rental_history,
+    name='owner_rental_history'
+),
+
 ]
 
 

@@ -260,7 +260,7 @@
             <a href="#my-bikes">🏍 &nbsp; My Bikes</a>
             <a href="#add-bike">＋ &nbsp; Add New Bike</a>
             <a href="{% url 'owner_booking_requests' %}">▤ &nbsp; Booking Requests</a>
-            <a href="#history">◷ &nbsp; Rental History</a>
+            <a href="{% url 'owner_rental_history' %}">◷ &nbsp; Rental History</a>
             <a href="#profile">👤 &nbsp; My Profile</a>
         </nav>
 
@@ -305,13 +305,13 @@
             <div class="stat-card">
                 <div class="stat-icon">▤</div>
                 <p>Booking Requests</p>
-                <h2>0</h2>
+                <h2>{{ pending_requests }}</h2>
             </div>
 
             <div class="stat-card">
                 <div class="stat-icon">₹</div>
                 <p>Total Earnings</p>
-                <h2>₹0</h2>
+                <h2>₹{{ total_earnings|floatformat:2 }}</h2>
             </div>
 
         </section>
@@ -341,7 +341,7 @@
             <div class="action-card" id="history">
                 <h3>◷ Rental History</h3>
                 <p>Check your previous and completed rentals.</p>
-                <a href="#">View History →</a>
+                <a href="{% url 'owner_rental_history' %}">View History →</a>
             </div>
 
         </section>

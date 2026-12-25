@@ -1,0 +1,339 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | RideOn</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background: #F7F8FA;
+            color: #101828;
+        }
+
+        .sidebar {
+            width: 250px;
+            height: 100vh;
+            position: fixed;
+            background: #101828;
+            padding: 30px 20px;
+            color: white;
+        }
+
+        .logo {
+            font-size: 25px;
+            font-weight: 800;
+            margin-bottom: 45px;
+        }
+
+        .logo span { color: #FF6B35; }
+
+        .menu a {
+            display: block;
+            color: #D0D5DD;
+            text-decoration: none;
+            padding: 14px;
+            border-radius: 9px;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .menu a:hover, .menu .active {
+            background: #FF6B35;
+            color: white;
+        }
+
+        .main {
+            margin-left: 250px;
+            padding: 35px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 35px;
+            gap: 15px;
+        }
+
+        .topbar h1 { font-size: 27px; }
+
+        .topbar p {
+            color: #667085;
+            margin-top: 7px;
+            font-size: 14px;
+        }
+
+        .admin-name {
+            background: white;
+            padding: 12px 18px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .section-title {
+            margin: 30px 0 18px;
+            font-size: 19px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 24px;
+            border-radius: 14px;
+            box-shadow: 0 3px 15px rgba(16,24,40,.04);
+            border: 1px solid #EAECF0;
+        }
+
+        .stat-card small {
+            color: #667085;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .stat-card h2 {
+            font-size: 29px;
+            margin-top: 13px;
+        }
+
+        .stat-card .icon {
+            font-size: 23px;
+            margin-bottom: 14px;
+        }
+
+        .orange { border-left: 4px solid #FF6B35; }
+        .blue { border-left: 4px solid #2E90FA; }
+        .green { border-left: 4px solid #12B76A; }
+        .purple { border-left: 4px solid #875BF7; }
+
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+        }
+
+        .action-card {
+            background: white;
+            border: 1px solid #EAECF0;
+            padding: 22px;
+            border-radius: 14px;
+            text-decoration: none;
+            color: #101828;
+            font-weight: 700;
+            transition: .2s;
+        }
+
+        .action-card:hover {
+            border-color: #FF6B35;
+            transform: translateY(-3px);
+        }
+
+        .action-card p {
+            color: #667085;
+            font-size: 13px;
+            font-weight: 400;
+            margin-top: 9px;
+        }
+
+        @media(max-width: 1000px) {
+            .stats, .quick-actions {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media(max-width: 700px) {
+            .sidebar {
+                position: relative;
+                width: 100%;
+                height: auto;
+            }
+
+            .logo { margin-bottom: 20px; }
+
+            .menu a {
+                display: inline-block;
+                margin: 3px;
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 20px;
+            }
+
+            .stats, .quick-actions {
+                grid-template-columns: 1fr;
+            }
+
+            .topbar {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="sidebar">
+
+    <div class="logo">Ride<span>On.</span></div>
+
+    <div class="menu">
+        <a href="{% url 'admin_dashboard' %}" class="active">📊 Dashboard</a>
+        <a href="/admin/accounts/userprofile/">👥 Users</a>
+        <a href="/admin/accounts/bike/">🏍 Bikes</a>
+        <a href="/admin/accounts/booking/">📅 Bookings</a>
+        <a href="/admin/accounts/review/">⭐ Reviews</a>
+        <a href="/admin/">⚙ Admin Panel</a>
+        <a href="{% url 'logout' %}">🚪 Logout</a>
+    </div>
+
+</div>
+
+<div class="main">
+
+    <div class="topbar">
+        <div>
+            <h1>Admin Dashboard</h1>
+            <p>Welcome back, {{ request.user.username }}! Here's your platform overview.</p>
+        </div>
+
+        <div class="admin-name">👤 Administrator</div>
+    </div>
+
+    <h2 class="section-title">User Statistics</h2>
+
+    <div class="stats">
+
+        <div class="stat-card orange">
+            <div class="icon">👥</div>
+            <small>Total Users</small>
+            <h2>{{ total_users }}</h2>
+        </div>
+
+        <div class="stat-card blue">
+            <div class="icon">🏍</div>
+            <small>Bike Owners</small>
+            <h2>{{ total_owners }}</h2>
+        </div>
+
+        <div class="stat-card purple">
+            <div class="icon">🧑</div>
+            <small>Customers</small>
+            <h2>{{ total_customers }}</h2>
+        </div>
+
+    </div>
+
+    <h2 class="section-title">Bike Statistics</h2>
+
+    <div class="stats">
+
+        <div class="stat-card orange">
+            <div class="icon">🏍</div>
+            <small>Total Bikes</small>
+            <h2>{{ total_bikes }}</h2>
+        </div>
+
+        <div class="stat-card green">
+            <div class="icon">✅</div>
+            <small>Approved Bikes</small>
+            <h2>{{ approved_bikes }}</h2>
+        </div>
+
+        <div class="stat-card purple">
+            <div class="icon">⏳</div>
+            <small>Pending Approvals</small>
+            <h2>{{ pending_bikes }}</h2>
+        </div>
+
+    </div>
+
+    <h2 class="section-title">Booking Statistics</h2>
+
+    <div class="stats">
+
+        <div class="stat-card blue">
+            <div class="icon">📅</div>
+            <small>Total Bookings</small>
+            <h2>{{ total_bookings }}</h2>
+        </div>
+
+        <div class="stat-card orange">
+            <div class="icon">⏳</div>
+            <small>Pending Bookings</small>
+            <h2>{{ pending_bookings }}</h2>
+        </div>
+
+        <div class="stat-card green">
+            <div class="icon">✓</div>
+            <small>Confirmed Bookings</small>
+            <h2>{{ confirmed_bookings }}</h2>
+        </div>
+
+        <div class="stat-card purple">
+            <div class="icon">🏁</div>
+            <small>Completed Bookings</small>
+            <h2>{{ completed_bookings }}</h2>
+        </div>
+
+        <div class="stat-card green">
+            <div class="icon">💰</div>
+            <small>Total Rental Revenue</small>
+            <h2>₹{{ total_revenue|floatformat:2 }}</h2>
+        </div>
+
+    </div>
+
+    <h2 class="section-title">Quick Actions</h2>
+
+    <div class="quick-actions">
+
+        <a href="/admin/accounts/bike/" class="action-card">
+            🏍 Manage Bikes
+            <p>Approve or reject bike listings.</p>
+        </a>
+
+        <a href="/admin/accounts/userprofile/" class="action-card">
+            👥 Manage Users
+            <p>View owner and customer accounts.</p>
+        </a>
+
+        <a href="/admin/accounts/booking/" class="action-card">
+            📅 Manage Bookings
+            <p>Monitor all rental bookings.</p>
+        </a>
+
+        <a href="/admin/accounts/review/" class="action-card">
+            ⭐ Manage Reviews
+            <p>View customer ratings and feedback.</p>
+        </a>
+
+        <a href="{% url 'home' %}" class="action-card">
+            🌐 Visit Website
+            <p>Open the RideOn customer website.</p>
+        </a>
+
+    </div>
+
+</div>
+
+</body>
+</html>
+```

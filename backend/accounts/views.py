@@ -758,3 +758,44 @@ def complete_booking(request, pk):
     booking.save(update_fields=['status'])
 
     return redirect('owner_rental_history')
+
+
+@login_required
+def admin_dashboard(request):
+
+    if not request.user.is_superuser:
+        return redirect_user(request.user)
+
+    total_users = User.objects.count()
+
+    total_owners = UserProfile.objects.filter(role='OWNER').count()
+    total_customers = UserProfile.objects.filter(role='CUSTOMER').count()
+
+    total_bikes = Bike.objects.count()
+    approved_bikes = Bike.objects.filter(approval_status='APPROVED').count()
+    pending_bikes = Bike.objects.filter(approval_status='PENDING').count()
+
+    total_bookings = Booking.objects.count()
+    pending_bookings = Booking.objects.filter(status='PENDING').count()
+    confirmed_bookings = Booking.objects.filter(status='CONFIRMED').count()
+    completed_bookings = Booking.objects.filter(status='COMPLETED').count()
+
+    total_revenue = Booking.objects.filter(
+        status='COMPLETED'
+    ).aggregate(total=Sum('rent_amount'))['total'] or 0
+
+    context = {
+        'total_users': total_users,
+        'total_owners': total_owners,
+        'total_customers': total_customers,
+        'total_bikes': total_bikes,
+        'approved_bikes': approved_bikes,
+        'pending_bikes': pending_bikes,
+        'total_bookings': total_bookings,
+        'pending_bookings': pending_bookings,
+        'confirmed_bookings': confirmed_bookings,
+        'completed_bookings': completed_bookings,
+        'total_revenue': total_revenue,
+    }
+
+    return render(request, 'accounts/admin_dashboard.html', context)

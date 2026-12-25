@@ -6,8 +6,8 @@ from django.db import transaction
 from django.db.models import Q,Sum
 from django.shortcuts import render, redirect, get_object_or_404
 
-from .models import UserProfile, Bike, Booking
-from .forms import RegisterForm, BikeForm, BookingForm, OwnerProfileForm,UserUpdateForm
+from .models import UserProfile, Bike, Booking, Review
+from .forms import RegisterForm, BikeForm, BookingForm, OwnerProfileForm,UserUpdateForm,ReviewForm
 from django.views.decorators.http import require_POST
 
 
@@ -682,5 +682,37 @@ def cancel_booking(request, pk):
     if booking.status == 'PENDING':
         booking.status = 'CANCELLED'
         booking.save(update_fields=['status'])
+
+    return redirect('customer_bookings')
+
+@login_required
+@require_POST
+def submit_review(request, pk):
+
+    if request.user.is_superuser:
+        return redirect('/admin/')
+
+    if not hasattr(request.user, 'userprofile'):
+        return redirect('home')
+
+    if request.user.userprofile.role != 'CUSTOMER':
+        return redirect_user(request.user)
+
+    booking = get_object_or_404(
+        Booking,
+        pk=pk,
+        customer=request.user.userprofile,
+        status='COMPLETED'
+    )
+
+    if Review.objects.filter(booking=booking).exists():
+        return redirect('customer_bookings')
+
+    form = ReviewForm(request.POST)
+
+    if form.is_valid():
+        review = form.save(commit=False)
+        review.booking = booking
+        review.save()
 
     return redirect('customer_bookings')

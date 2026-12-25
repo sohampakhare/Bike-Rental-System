@@ -239,6 +239,53 @@
                 flex-direction: column;
             }
         }
+
+        .review-form {
+    background: #fff7ed;
+    border: 1px solid #fed7aa;
+    padding: 20px;
+    border-radius: 12px;
+    margin-top: 18px;
+}
+
+.review-form h3 {
+    color: #101828;
+    margin-bottom: 14px;
+}
+
+.review-form select,
+.review-form textarea {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 12px;
+    border: 1px solid #d0d5dd;
+    border-radius: 8px;
+    font-family: Inter, sans-serif;
+    box-sizing: border-box;
+}
+
+.review-btn {
+    background: #ff6b35;
+    color: white;
+    border: none;
+    padding: 11px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.review-btn:hover {
+    background: #e85b28;
+}
+
+.review-success {
+    margin-top: 15px;
+    padding: 14px;
+    background: #ecfdf3;
+    color: #027a48;
+    border-radius: 8px;
+    font-weight: 600;
+}
     </style>
 </head>
 
@@ -392,6 +439,34 @@
             {% endif %}
 
         </div>
+        {% if booking.status == 'COMPLETED' %}
+    {% if booking.review %}
+        <div class="review-success">
+            ⭐ You have already reviewed this booking.
+        </div>
+    {% else %}
+        <form method="POST" action="{% url 'submit_review' booking.pk %}" class="review-form">
+            {% csrf_token %}
+
+            <h3>Rate Your Experience</h3>
+
+            <select name="rating" required>
+                <option value="">Select Rating</option>
+                <option value="5">⭐⭐⭐⭐⭐ Excellent</option>
+                <option value="4">⭐⭐⭐⭐ Very Good</option>
+                <option value="3">⭐⭐⭐ Good</option>
+                <option value="2">⭐⭐ Fair</option>
+                <option value="1">⭐ Poor</option>
+            </select>
+
+            <textarea name="comment" placeholder="Share your experience..." rows="3"></textarea>
+
+            <button type="submit" class="review-btn">
+                Submit Review
+            </button>
+        </form>
+    {% endif %}
+{% endif %}
 
     {% empty %}
 

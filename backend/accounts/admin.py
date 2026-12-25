@@ -1,7 +1,7 @@
 
 from django.contrib import admin
 from .models import UserProfile, Bike
-from .models import UserProfile, Bike, Booking
+from .models import UserProfile, Bike, Booking, Review
 
 
 @admin.register(UserProfile)
@@ -58,3 +58,10 @@ class BookingAdmin(admin.ModelAdmin):
     )
 
     list_editable = ('status',)
+
+
+@admin.register(Review)
+class ReviewAdmin(admin.ModelAdmin):
+    list_display = ('id', 'booking', 'rating', 'created_at')
+    list_filter = ('rating', 'created_at')
+    search_fields = ('booking__bike__bike_name', 'booking__customer__user__username')

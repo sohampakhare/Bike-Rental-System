@@ -3,7 +3,7 @@ from django import forms
 from django.contrib.auth.models import User
 from django.utils import timezone
 
-from .models import UserProfile, Bike, Booking
+from .models import UserProfile, Bike, Booking,Review
 
 
 class RegisterForm(forms.ModelForm):
@@ -160,5 +160,30 @@ class UserUpdateForm(forms.ModelForm):
             }),
             'email': forms.EmailInput(attrs={
                 'placeholder': 'Enter email address'
+            }),
+        }
+
+
+
+
+class ReviewForm(forms.ModelForm):
+
+    rating = forms.ChoiceField(
+        choices=[
+            (5, '⭐⭐⭐⭐⭐ Excellent'),
+            (4, '⭐⭐⭐⭐ Very Good'),
+            (3, '⭐⭐⭐ Good'),
+            (2, '⭐⭐ Fair'),
+            (1, '⭐ Poor'),
+        ]
+    )
+
+    class Meta:
+        model = Review
+        fields = ['rating', 'comment']
+        widgets = {
+            'comment': forms.Textarea(attrs={
+                'placeholder': 'Share your experience...',
+                'rows': 4
             }),
         }

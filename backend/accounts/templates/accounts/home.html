@@ -1,22 +1,331 @@
+
+{% load static %}
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Smart Bike Rental System</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartBike | Rent Your Ride</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+
+        body {
+            font-family:Inter,sans-serif;
+            background:#F7F8FA;
+            color:#101828;
+        }
+
+        a { text-decoration:none; color:inherit; }
+
+        .navbar {
+            height:75px;
+            background:white;
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            padding:0 7%;
+        }
+
+        .logo { font-size:21px; font-weight:800; }
+        .logo span { color:#FF6B35; }
+
+        .nav-links { display:flex; gap:30px; font-size:13px; color:#667085; }
+
+        .nav-actions { display:flex; gap:15px; align-items:center; font-size:13px; }
+
+        .btn {
+            display:inline-block;
+            background:#FF6B35;
+            color:white;
+            padding:13px 21px;
+            border-radius:7px;
+            font-weight:700;
+            border:0;
+            cursor:pointer;
+        }
+
+        .hero {
+            margin:0 2%;
+            min-height:450px;
+            padding:90px 7%;
+            display:flex;
+            align-items:center;
+            background:linear-gradient(90deg,#101828 15%,rgba(16,24,40,.75)),
+            url('https://images.unsplash.com/photo-1558981806-ec527fa84c39?w=1800') center/cover;
+            color:white;
+            border-radius:5px;
+        }
+
+        .hero-content { max-width:570px; }
+        .tag { color:#FF8B5F; font-size:11px; font-weight:800; letter-spacing:2px; }
+        .hero h1 { font-size:clamp(38px,5vw,58px); margin:20px 0; line-height:1.15; }
+        .hero p { color:#D0D5DD; font-size:14px; line-height:1.8; margin-bottom:28px; }
+
+        .search-box {
+            position:relative;
+            margin:-30px auto 65px;
+            width:88%;
+            background:white;
+            padding:22px;
+            display:grid;
+            grid-template-columns:1fr 1fr 1fr auto;
+            gap:15px;
+            border-radius:12px;
+            box-shadow:0 10px 35px #10182815;
+        }
+
+        .search-box label {
+            display:block;
+            font-size:10px;
+            font-weight:800;
+            color:#667085;
+            margin-bottom:9px;
+        }
+
+        .search-box input,.search-box select {
+            width:100%;
+            padding:12px;
+            border:1px solid #EAECF0;
+            border-radius:6px;
+        }
+
+        .search-box button { align-self:end; }
+
+        .section { padding:0 7% 65px; }
+
+        .section-heading {
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            margin-bottom:25px;
+        }
+
+        .section-heading h2 { font-size:29px; margin-top:10px; }
+        .section-heading p { font-size:13px; color:#667085; margin-top:8px; }
+
+        .bike-grid {
+            display:grid;
+            grid-template-columns:repeat(3,1fr);
+            gap:22px;
+        }
+
+        .bike-card {
+            background:white;
+            border:1px solid #EAECF0;
+            border-radius:12px;
+            overflow:hidden;
+            transition:.2s;
+        }
+
+        .bike-card:hover {
+            transform:translateY(-5px);
+            box-shadow:0 12px 25px #10182812;
+        }
+
+        .bike-image {
+            width:100%;
+            height:205px;
+            object-fit:cover;
+            background:#EAECF0;
+        }
+
+        .bike-info { padding:19px; }
+        .category { color:#FF6B35; font-size:10px; font-weight:800; }
+        .bike-info h3 { font-size:18px; margin:10px 0; }
+        .bike-info p { font-size:12px; color:#667085; }
+
+        .bike-bottom {
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            margin-top:20px;
+        }
+
+        .price { font-size:20px; font-weight:800; }
+        .price small { font-size:11px; color:#667085; font-weight:400; }
+
+        .details {
+            border:1px solid #EAECF0;
+            border-radius:6px;
+            padding:10px 13px;
+            font-size:12px;
+            font-weight:700;
+        }
+
+        .empty {
+            background:white;
+            padding:45px;
+            border-radius:12px;
+            text-align:center;
+            color:#667085;
+            grid-column:1/-1;
+        }
+
+        .how {
+            background:#101828;
+            color:white;
+            margin:0 7% 60px;
+            padding:40px;
+            border-radius:12px;
+            display:grid;
+            grid-template-columns:repeat(3,1fr);
+            gap:25px;
+        }
+
+        .how h3 { color:#FF8B5F; margin-bottom:12px; font-size:15px; }
+        .how p { color:#D0D5DD; font-size:12px; line-height:1.7; }
+
+        footer {
+            background:#101828;
+            color:#D0D5DD;
+            text-align:center;
+            padding:27px;
+            font-size:12px;
+        }
+
+        @media(max-width:850px) {
+            .nav-links { display:none; }
+            .search-box { grid-template-columns:1fr 1fr; }
+            .bike-grid { grid-template-columns:1fr 1fr; }
+        }
+
+        @media(max-width:550px) {
+            .navbar { padding:0 5%; }
+            .hero { padding:65px 7%; }
+            .search-box,.bike-grid,.how { grid-template-columns:1fr; }
+            .section-heading { align-items:flex-start; gap:15px; }
+            .section-heading h2 { font-size:23px; }
+        }
+    </style>
 </head>
+
 <body>
 
-    <h1>Welcome to Smart Bike Rental System</h1>
+<nav class="navbar">
+    <a href="/" class="logo">SMART<span>BIKE.</span></a>
 
-    <p>Rent your bike easily and safely!</p>
+    <div class="nav-links">
+        <a href="/">Home</a>
+        <a href="#bikes">Browse Bikes</a>
+        <a href="#how">How It Works</a>
+    </div>
 
-    <h2>Explore Our Bike Rental Platform</h2>
+    <div class="nav-actions">
+        {% if user.is_authenticated %}
+            <a href="/logout/">Logout</a>
+        {% else %}
+            <a href="/login/">Sign In</a>
+            <a href="/register/" class="btn">Get Started</a>
+        {% endif %}
+    </div>
+</nav>
 
-    <p>Find bikes, manage rentals and enjoy your ride.</p>
+<section class="hero">
+    <div class="hero-content">
+        <span class="tag">YOUR NEXT ADVENTURE STARTS HERE</span>
+        <h1>Ride Your Way.<br>Rent With Ease.</h1>
+        <p>
+            Discover the perfect bike for every journey.
+            Book trusted rides from local owners, all in one place.
+        </p>
+        <a href="#bikes" class="btn">Explore Bikes →</a>
+    </div>
+</section>
 
-    <a href="/admin/">Admin Panel</a>
-    <a href="/logout/">
-    <button>Logout</button>
-</a>
+<form class="search-box" method="GET" action="#bikes">
+    <div>
+        <label>BIKE NAME / BRAND</label>
+        <input type="text" name="q" placeholder="Search bikes...">
+    </div>
+
+    <div>
+        <label>CATEGORY</label>
+        <select name="category">
+            <option value="">All Categories</option>
+            <option value="SPORTS">Sports</option>
+            <option value="CRUISER">Cruiser</option>
+            <option value="SCOOTER">Scooter</option>
+            <option value="ELECTRIC">Electric</option>
+            <option value="STANDARD">Standard</option>
+        </select>
+    </div>
+
+    <div>
+        <label>LOCATION</label>
+        <input type="text" name="location" placeholder="Enter location">
+    </div>
+
+    <button class="btn" type="submit">Search Bikes →</button>
+</form>
+
+<section class="section" id="bikes">
+    <div class="section-heading">
+        <div>
+            <span class="tag">FIND YOUR PERFECT RIDE</span>
+            <h2>Available Bikes</h2>
+            <p>Explore bikes approved by our administrators.</p>
+        </div>
+    </div>
+
+    <div class="bike-grid">
+        {% for bike in bikes %}
+            <div class="bike-card">
+
+                {% if bike.image %}
+                    <img class="bike-image" src="{{ bike.image.url }}" alt="{{ bike.bike_name }}">
+                {% else %}
+                    <div class="bike-image"></div>
+                {% endif %}
+
+                <div class="bike-info">
+                    <span class="category">{{ bike.get_category_display|upper }}</span>
+                    <h3>{{ bike.brand }} {{ bike.bike_name }}</h3>
+                    <p>{{ bike.location }} · {{ bike.model_year }}</p>
+
+                    <div class="bike-bottom">
+                        <span class="price">
+                            ₹{{ bike.rent_per_day }}
+                            <small>/ day</small>
+                        </span>
+
+                        {% if user.is_authenticated %}
+                            <a class="details" href="/login/">View Details</a>
+                        {% else %}
+                            <a class="details" href="/login/">View Details</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="empty">
+                <h3>No bikes available right now</h3>
+                <p>Approved bikes will appear here once owners list them.</p>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="how" id="how">
+    <div>
+        <h3>01. Find Your Bike</h3>
+        <p>Explore available bikes and choose your favourite ride.</p>
+    </div>
+    <div>
+        <h3>02. Book Your Ride</h3>
+        <p>Select your rental dates and send a booking request.</p>
+    </div>
+    <div>
+        <h3>03. Enjoy Your Journey</h3>
+        <p>Connect with the owner and enjoy your ride.</p>
+    </div>
+</section>
+
+<footer>
+    © 2026 SmartBike Rental System. All Rights Reserved.
+</footer>
 
 </body>
 </html>

@@ -1,14 +1,38 @@
 
 from django.contrib.auth.models import User
+from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth.decorators import login_required
 from django.db import transaction
+from django.shortcuts import render, redirect
+from .models import UserProfile, Bike
+from django.db.models import Q
+
 from .forms import RegisterForm
 from .models import UserProfile
-from django.contrib.auth import authenticate, login,logout
-from django.contrib.auth.decorators import login_required
-from django.shortcuts import render, redirect
 
 
+# Redirect user according to their role
+def redirect_user(user):
+
+    if user.is_superuser:
+        return redirect('/admin/')
+
+    if hasattr(user, 'userprofile'):
+
+        if user.userprofile.role == 'OWNER':
+            return redirect('owner_dashboard')
+
+        elif user.userprofile.role == 'CUSTOMER':
+            return redirect('customer_dashboard')
+
+    return redirect('home')
+
+
+# Registration
 def register(request):
+
+    if request.user.is_authenticated:
+        return redirect_user(request.user)
 
     if request.method == 'POST':
 
@@ -31,18 +55,21 @@ def register(request):
 
             login(request, user)
 
-            return redirect('/')
+            return redirect_user(user)
 
     else:
         form = RegisterForm()
 
-    return render(request, 'accounts/register.html', {'form': form})
+    return render(request, 'accounts/register.html', {
+        'form': form
+    })
 
 
-
-
-
+# Login
 def user_login(request):
+
+    if request.user.is_authenticated:
+        return redirect_user(request.user)
 
     if request.method == 'POST':
 
@@ -57,57 +84,80 @@ def user_login(request):
 
         if user is not None:
             login(request, user)
-            return redirect('/')
+            return redirect_user(user)
 
-        else:
-            return render(request, 'accounts/login.html', {
-                'error': 'Invalid username or password'
-            })
+        return render(request, 'accounts/login.html', {
+            'error': 'Invalid username or password'
+        })
 
     return render(request, 'accounts/login.html')
 
 
-#home page..
+# Public Home Page
 
-@login_required
 def home(request):
-    profile = request.user.userprofile
+    bikes = Bike.objects.filter(
+        approval_status='APPROVED',
+        is_active=True
+    ).order_by('-created_at')
 
-    if profile.role == 'OWNER':
-        return redirect('owner_dashboard')
+    q = request.GET.get('q', '').strip()
+    category = request.GET.get('category', '').strip()
+    location = request.GET.get('location', '').strip()
 
-    elif profile.role == 'CUSTOMER':
-        return redirect('customer_dashboard')
+    if q:
+        bikes = bikes.filter(
+            Q(bike_name__icontains=q) |
+            Q(brand__icontains=q)
+        )
 
-    return render(request, 'accounts/home.html', {
-        'profile': profile
-    })
+    if category:
+        bikes = bikes.filter(category=category)
+
+    if location:
+        bikes = bikes.filter(location__icontains=location)
+
+    bikes = bikes[:6]
+
+    return render(request, 'accounts/home.html', {'bikes': bikes})
 
 
 
+# Logout
 def user_logout(request):
+
     logout(request)
-    return redirect('login')
+
+    return redirect('home')
 
 
-
+# Owner Dashboard
 @login_required
 def owner_dashboard(request):
 
-    profile = request.user.userprofile
+    if request.user.is_superuser:
+        return redirect('/admin/')
 
-    if profile.role != 'OWNER':
+    if not hasattr(request.user, 'userprofile'):
         return redirect('home')
+
+    if request.user.userprofile.role != 'OWNER':
+        return redirect_user(request.user)
 
     return render(request, 'accounts/owner_dashboard.html')
 
 
+# Customer Dashboard
 @login_required
 def customer_dashboard(request):
 
-    profile = request.user.userprofile
+    if request.user.is_superuser:
+        return redirect('/admin/')
 
-    if profile.role != 'CUSTOMER':
+    if not hasattr(request.user, 'userprofile'):
         return redirect('home')
+
+    if request.user.userprofile.role != 'CUSTOMER':
+        return redirect_user(request.user)
 
     return render(request, 'accounts/customer_dashboard.html')

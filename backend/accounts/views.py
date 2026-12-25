@@ -716,3 +716,28 @@ def submit_review(request, pk):
         review.save()
 
     return redirect('customer_bookings')
+
+@login_required
+@require_POST
+def complete_booking(request, pk):
+
+    if request.user.is_superuser:
+        return redirect('/admin/')
+
+    if not hasattr(request.user, 'userprofile'):
+        return redirect('home')
+
+    if request.user.userprofile.role != 'OWNER':
+        return redirect_user(request.user)
+
+    booking = get_object_or_404(
+        Booking,
+        pk=pk,
+        bike__owner=request.user.userprofile,
+        status='CONFIRMED'
+    )
+
+    booking.status = 'COMPLETED'
+    booking.save(update_fields=['status'])
+
+    return redirect('owner_rental_history')

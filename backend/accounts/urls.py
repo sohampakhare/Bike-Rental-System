@@ -54,6 +54,7 @@ path('customer/bookings/', views.customer_bookings, name='customer_bookings'),
 path('customer/booking/<int:pk>/cancel/', views.cancel_booking,  name='cancel_booking'),
 
 path('customer/booking/<int:pk>/review/',views.submit_review, name='submit_review'),
+path('owner/booking/<int:pk>/complete/', views.complete_booking, name='complete_booking'),
 ]
 
 

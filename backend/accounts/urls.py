@@ -12,10 +12,14 @@ urlpatterns = [
 
     path('owner-dashboard/', views.owner_dashboard, name='owner_dashboard'),
     path('owner/my-bikes/', views.my_bikes, name='my_bikes'),
+    path('owner/edit-bike/<int:pk>/', views.edit_bike, name='edit_bike'),
+    path('owner/delete-bike/<int:pk>/',views.delete_bike, name='delete_bike'),
+
     path('customer-dashboard/', views.customer_dashboard, name='customer_dashboard'),
 
     path('owner/add-bike/', views.add_bike, name='add_bike'),
     
 
 ]
+
 

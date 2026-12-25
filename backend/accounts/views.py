@@ -3,13 +3,12 @@ from django.contrib.auth.models import User
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
-from django.shortcuts import render, redirect
-from .models import UserProfile, Bike
 from django.db.models import Q
-from .forms import RegisterForm, BikeForm
+from django.shortcuts import render, redirect, get_object_or_404
 
-from .forms import RegisterForm
-from .models import UserProfile
+from .models import UserProfile, Bike
+from .forms import RegisterForm, BikeForm
+from django.views.decorators.http import require_POST
 
 
 # Redirect user according to their role
@@ -55,7 +54,6 @@ def register(request):
                 )
 
             login(request, user)
-
             return redirect_user(user)
 
     else:
@@ -95,8 +93,8 @@ def user_login(request):
 
 
 # Public Home Page
-
 def home(request):
+
     bikes = Bike.objects.filter(
         approval_status='APPROVED',
         is_active=True
@@ -120,21 +118,22 @@ def home(request):
 
     bikes = bikes[:6]
 
-    return render(request, 'accounts/home.html', {'bikes': bikes})
-
+    return render(request, 'accounts/home.html', {
+        'bikes': bikes
+    })
 
 
 # Logout
 def user_logout(request):
 
     logout(request)
-
     return redirect('home')
 
 
 # Owner Dashboard
 @login_required
 def owner_dashboard(request):
+
     if request.user.is_superuser:
         return redirect('/admin/')
 
@@ -144,7 +143,9 @@ def owner_dashboard(request):
     if request.user.userprofile.role != 'OWNER':
         return redirect_user(request.user)
 
-    owner_bikes = Bike.objects.filter(owner=request.user.userprofile)
+    owner_bikes = Bike.objects.filter(
+        owner=request.user.userprofile
+    )
 
     context = {
         'total_bikes': owner_bikes.count(),
@@ -160,8 +161,8 @@ def owner_dashboard(request):
         context
     )
 
-#my bikess
 
+# My Bikes
 @login_required
 def my_bikes(request):
 
@@ -190,7 +191,6 @@ def my_bikes(request):
     )
 
 
-
 # Customer Dashboard
 @login_required
 def customer_dashboard(request):
@@ -206,7 +206,8 @@ def customer_dashboard(request):
 
     return render(request, 'accounts/customer_dashboard.html')
 
-#add ne bike
+
+# Add New Bike
 @login_required
 def add_bike(request):
 
@@ -220,15 +221,15 @@ def add_bike(request):
         return redirect_user(request.user)
 
     if request.method == 'POST':
+
         form = BikeForm(request.POST, request.FILES)
 
         if form.is_valid():
-            bike = form.save(commit=False)
 
+            bike = form.save(commit=False)
             bike.owner = request.user.userprofile
             bike.approval_status = 'PENDING'
             bike.is_active = True
-
             bike.save()
 
             return redirect('owner_dashboard')
@@ -241,3 +242,76 @@ def add_bike(request):
         'accounts/add_bike.html',
         {'form': form}
     )
+
+
+# Edit Bike
+@login_required
+def edit_bike(request, pk):
+
+    if request.user.is_superuser:
+        return redirect('/admin/')
+
+    if not hasattr(request.user, 'userprofile'):
+        return redirect('home')
+
+    if request.user.userprofile.role != 'OWNER':
+        return redirect_user(request.user)
+
+    bike = get_object_or_404(
+        Bike,
+        pk=pk,
+        owner=request.user.userprofile
+    )
+
+    if request.method == 'POST':
+
+        form = BikeForm(
+            request.POST,
+            request.FILES,
+            instance=bike
+        )
+
+        if form.is_valid():
+
+            updated_bike = form.save(commit=False)
+            updated_bike.approval_status = 'PENDING'
+            updated_bike.save()
+
+            return redirect('my_bikes')
+
+    else:
+        form = BikeForm(instance=bike)
+
+    return render(
+        request,
+        'accounts/edit_bike.html',
+        {
+            'form': form,
+            'bike': bike
+        }
+    )
+
+
+# Delete Bike
+@login_required
+@require_POST
+def delete_bike(request, pk):
+
+    if request.user.is_superuser:
+        return redirect('/admin/')
+
+    if not hasattr(request.user, 'userprofile'):
+        return redirect('home')
+
+    if request.user.userprofile.role != 'OWNER':
+        return redirect_user(request.user)
+
+    bike = get_object_or_404(
+        Bike,
+        pk=pk,
+        owner=request.user.userprofile
+    )
+
+    bike.delete()
+
+    return redirect('my_bikes')

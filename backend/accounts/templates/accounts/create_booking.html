@@ -1,0 +1,361 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Your Bike | SmartBike</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Inter, sans-serif;
+        }
+
+        body {
+            background: #F7F8FA;
+            color: #101828;
+        }
+
+        nav {
+            background: #101828;
+            padding: 20px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            color: white;
+            font-size: 22px;
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        .logo span {
+            color: #FF6B35;
+        }
+
+        .back {
+            color: white;
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        .container {
+            max-width: 1050px;
+            margin: 45px auto;
+            padding: 0 20px;
+        }
+
+        .heading {
+            margin-bottom: 30px;
+        }
+
+        .heading h1 {
+            font-size: 30px;
+            margin-bottom: 10px;
+        }
+
+        .heading p {
+            color: #667085;
+            font-size: 14px;
+        }
+
+        .booking-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            align-items: start;
+        }
+
+        .card {
+            background: white;
+            padding: 28px;
+            border-radius: 15px;
+            box-shadow: 0 5px 25px #10182808;
+        }
+
+        .bike-image {
+            width: 100%;
+            height: 210px;
+            object-fit: cover;
+            border-radius: 10px;
+            background: #EAECF0;
+            margin-bottom: 20px;
+        }
+
+        .bike-name {
+            font-size: 22px;
+            margin-bottom: 8px;
+        }
+
+        .muted {
+            color: #667085;
+            font-size: 13px;
+            margin-bottom: 20px;
+        }
+
+        .price-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 0;
+            border-bottom: 1px solid #EAECF0;
+            font-size: 14px;
+        }
+
+        .price-row strong {
+            color: #101828;
+        }
+
+        .total {
+            display: flex;
+            justify-content: space-between;
+            padding-top: 20px;
+            font-size: 19px;
+            font-weight: 800;
+        }
+
+        .form-title {
+            font-size: 21px;
+            margin-bottom: 25px;
+        }
+
+        .field {
+            margin-bottom: 22px;
+        }
+
+        .field label {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 9px;
+        }
+
+        .field input {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #D0D5DD;
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .field input:focus {
+            border-color: #FF6B35;
+        }
+
+        .error {
+            color: #D92D20;
+            font-size: 12px;
+            margin-top: 7px;
+        }
+
+        .error-box {
+            background: #FEF3F2;
+            color: #B42318;
+            padding: 13px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 13px;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            background: #FF6B35;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .submit-btn:hover {
+            background: #E95725;
+        }
+
+        .note {
+            font-size: 12px;
+            color: #667085;
+            line-height: 1.7;
+            margin-top: 18px;
+        }
+
+        @media(max-width: 750px) {
+            .booking-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .heading h1 {
+                font-size: 25px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav>
+    <a href="{% url 'home' %}" class="logo">SMART<span>BIKE.</span></a>
+    <a href="{% url 'bike_detail' bike.pk %}" class="back">← Back to Bike</a>
+</nav>
+
+<div class="container">
+
+    <div class="heading">
+        <h1>Book Your Ride</h1>
+        <p>Select your pickup and return dates to continue.</p>
+    </div>
+
+    <div class="booking-grid">
+
+        <!-- Bike Information -->
+        <div class="card">
+
+            {% if bike.image %}
+                <img src="{{ bike.image.url }}" class="bike-image" alt="{{ bike.bike_name }}">
+            {% else %}
+                <div class="bike-image"></div>
+            {% endif %}
+
+            <h2 class="bike-name">{{ bike.brand }} {{ bike.bike_name }}</h2>
+
+            <p class="muted">
+                {{ bike.location }} · {{ bike.model_year }}
+            </p>
+
+            <div class="price-row">
+                <span>Rent per day</span>
+                <strong>₹<span id="dailyRent">{{ bike.rent_per_day }}</span></strong>
+            </div>
+
+            <div class="price-row">
+                <span>Rental days</span>
+                <strong id="totalDays">0</strong>
+            </div>
+
+            <div class="price-row">
+                <span>Rental amount</span>
+                <strong id="rentAmount">₹0.00</strong>
+            </div>
+
+            <div class="price-row">
+                <span>Security deposit</span>
+                <strong>₹{{ bike.security_deposit }}</strong>
+            </div>
+
+            <div class="total">
+                <span>Total amount</span>
+                <span id="grandTotal">₹0.00</span>
+            </div>
+
+            <p class="note">
+                * Final booking amount is calculated by the server when you submit your request.
+            </p>
+
+        </div>
+
+        <!-- Booking Form -->
+        <div class="card">
+
+            <h2 class="form-title">Rental Dates</h2>
+
+            {% if form.non_field_errors %}
+                <div class="error-box">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <div class="field">
+                    <label for="{{ form.start_date.id_for_label }}">Pickup Date</label>
+                    {{ form.start_date }}
+
+                    {% for error in form.start_date.errors %}
+                        <p class="error">{{ error }}</p>
+                    {% endfor %}
+                </div>
+
+                <div class="field">
+                    <label for="{{ form.end_date.id_for_label }}">Return Date</label>
+                    {{ form.end_date }}
+
+                    {% for error in form.end_date.errors %}
+                        <p class="error">{{ error }}</p>
+                    {% endfor %}
+                </div>
+
+                <button type="submit" class="submit-btn">
+                    Confirm Booking Request →
+                </button>
+            </form>
+
+            <p class="note">
+                Your booking will be sent to the bike owner for approval.
+                The booking is not confirmed until the owner accepts it.
+            </p>
+
+        </div>
+
+    </div>
+</div>
+
+<script>
+    const startDate = document.getElementById('id_start_date');
+    const endDate = document.getElementById('id_end_date');
+
+    const dailyRent = parseFloat(
+        document.getElementById('dailyRent').textContent
+    );
+
+    const deposit = parseFloat(
+        "{{ bike.security_deposit }}"
+    );
+
+    function calculateTotal() {
+
+        const start = new Date(startDate.value + 'T00:00:00');
+        const end = new Date(endDate.value + 'T00:00:00');
+
+        let days = 0;
+
+        if (
+            startDate.value &&
+            endDate.value &&
+            !isNaN(start.getTime()) &&
+            !isNaN(end.getTime()) &&
+            end >= start
+        ) {
+            days = Math.round(
+                (end - start) / (1000 * 60 * 60 * 24)
+            ) + 1;
+        }
+
+        const rent = days * dailyRent;
+        const total = rent + deposit;
+
+        document.getElementById('totalDays').textContent = days;
+        document.getElementById('rentAmount').textContent =
+            '₹' + rent.toFixed(2);
+
+        document.getElementById('grandTotal').textContent =
+            '₹' + total.toFixed(2);
+    }
+
+    startDate.addEventListener('change', calculateTotal);
+    endDate.addEventListener('change', calculateTotal);
+
+    calculateTotal();
+</script>
+
+</body>
+</html>

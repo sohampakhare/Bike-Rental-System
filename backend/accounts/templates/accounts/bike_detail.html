@@ -277,20 +277,33 @@
                 {{ bike.location }}
             </div>
 
-            {% if user.is_authenticated %}
-                <p class="note">
-                    Booking functionality will be available here. You can proceed once the booking module is connected.
-                </p>
+           {% if user.is_authenticated %}
+
+                {% if user.userprofile.role == 'CUSTOMER' %}
+
+                    <a href="{% url 'create_booking' bike.pk %}" class="login-btn">
+                        Book Now →
+                    </a>
+
+                {% else %}
+
+                    <p class="note">
+                        Only customers can book bikes. Please login with a customer account.
+                    </p>
+
+                {% endif %}
+
             {% else %}
+
                 <p class="note">
-                    Please login to your account to rent this bike.
+                    Please login to your customer account to rent this bike.
                 </p>
 
                 <a href="{% url 'login' %}" class="login-btn">
                     Login to Book
                 </a>
-            {% endif %}
 
+            {% endif %}
             <p class="note">
                 * Security deposit and rental charges are subject to the booking terms.
             </p>

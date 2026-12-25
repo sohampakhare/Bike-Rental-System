@@ -6,8 +6,8 @@ from django.db import transaction
 from django.db.models import Q
 from django.shortcuts import render, redirect, get_object_or_404
 
-from .models import UserProfile, Bike
-from .forms import RegisterForm, BikeForm
+from .models import UserProfile, Bike, Booking
+from .forms import RegisterForm, BikeForm, BookingForm
 from django.views.decorators.http import require_POST
 
 
@@ -330,4 +330,103 @@ def bike_detail(request, pk):
         request,
         'accounts/bike_detail.html',
         {'bike': bike}
+    )
+
+
+# Create Bike Booking
+@login_required
+def create_booking(request, pk):
+
+    if request.user.is_superuser:
+        return redirect('/admin/')
+
+    if not hasattr(request.user, 'userprofile'):
+        return redirect('home')
+
+    if request.user.userprofile.role != 'CUSTOMER':
+        return redirect_user(request.user)
+
+    bike = get_object_or_404(
+        Bike,
+        pk=pk,
+        approval_status='APPROVED',
+        is_active=True
+    )
+
+    # Customer cannot book their own bike
+    if bike.owner == request.user.userprofile:
+        return redirect('home')
+
+    if request.method == 'POST':
+
+        form = BookingForm(request.POST)
+
+        if form.is_valid():
+
+            start_date = form.cleaned_data['start_date']
+            end_date = form.cleaned_data['end_date']
+
+            try:
+                with transaction.atomic():
+
+                    # Lock bike row to prevent simultaneous bookings
+                    locked_bike = Bike.objects.select_for_update().get(
+                        pk=pk,
+                        approval_status='APPROVED',
+                        is_active=True
+                    )
+
+                    # Check overlapping bookings
+                    overlapping_booking = Booking.objects.filter(
+                        bike=locked_bike,
+                        status__in=['PENDING', 'CONFIRMED'],
+                        start_date__lte=end_date,
+                        end_date__gte=start_date
+                    ).exists()
+
+                    if overlapping_booking:
+
+                        form.add_error(
+                            None,
+                            'Sorry! This bike is already booked for these dates.'
+                        )
+
+                    else:
+
+                        total_days = (end_date - start_date).days + 1
+
+                        rent_amount = (
+                            locked_bike.rent_per_day * total_days
+                        )
+
+                        security_deposit = locked_bike.security_deposit
+
+                        total_amount = rent_amount + security_deposit
+
+                        booking = form.save(commit=False)
+
+                        booking.bike = locked_bike
+                        booking.customer = request.user.userprofile
+                        booking.total_days = total_days
+                        booking.rent_amount = rent_amount
+                        booking.security_deposit = security_deposit
+                        booking.total_amount = total_amount
+
+                        booking.save()
+
+                        return redirect('customer_dashboard')
+
+            except Bike.DoesNotExist:
+                return redirect('home')
+
+    else:
+        form = BookingForm()
+
+    return render(
+        request,
+        'accounts/create_booking.html',
+        {
+            'form': form,
+            'bike': bike
+        }
     )

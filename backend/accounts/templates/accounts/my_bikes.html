@@ -1,0 +1,360 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Bikes | SmartRide</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #F7F8FA;
+            color: #101828;
+        }
+
+        .header {
+            background: #101828;
+            color: white;
+            padding: 20px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 23px;
+            font-weight: 800;
+        }
+
+        .logo span {
+            color: #FF6B35;
+        }
+
+        .header a {
+            color: white;
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        .container {
+            max-width: 1150px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .top-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .top-section h1 {
+            font-size: 27px;
+            margin-bottom: 8px;
+        }
+
+        .top-section p {
+            color: #667085;
+            font-size: 14px;
+        }
+
+        .add-btn {
+            background: #FF6B35;
+            color: white;
+            padding: 13px 19px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .summary {
+            background: white;
+            border: 1px solid #EAECF0;
+            padding: 22px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+        }
+
+        .summary p {
+            color: #667085;
+            font-size: 13px;
+            margin-bottom: 10px;
+        }
+
+        .summary h2 {
+            font-size: 27px;
+        }
+
+        .bike-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 22px;
+        }
+
+        .bike-card {
+            background: white;
+            border: 1px solid #EAECF0;
+            border-radius: 13px;
+            overflow: hidden;
+        }
+
+        .bike-image {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            background: #EAECF0;
+            display: block;
+        }
+
+        .no-image {
+            height: 220px;
+            background: #EAECF0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #667085;
+            font-size: 14px;
+        }
+
+        .bike-details {
+            padding: 22px;
+        }
+
+        .bike-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .bike-title h3 {
+            font-size: 18px;
+        }
+
+        .bike-title p {
+            font-size: 12px;
+            color: #667085;
+            margin-top: 5px;
+        }
+
+        .status {
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .pending {
+            background: #FFF4ED;
+            color: #B54708;
+        }
+
+        .approved {
+            background: #ECFDF3;
+            color: #027A48;
+        }
+
+        .rejected {
+            background: #FEF3F2;
+            color: #B42318;
+        }
+
+        .bike-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            border-top: 1px solid #EAECF0;
+            padding-top: 17px;
+            margin-top: 15px;
+        }
+
+        .info-item p {
+            font-size: 11px;
+            color: #667085;
+            margin-bottom: 6px;
+        }
+
+        .info-item h4 {
+            font-size: 13px;
+        }
+
+        .price {
+            color: #FF6B35;
+        }
+
+        .empty {
+            background: white;
+            border: 1px solid #EAECF0;
+            border-radius: 13px;
+            padding: 55px 20px;
+            text-align: center;
+        }
+
+        .empty h2 {
+            font-size: 20px;
+            margin-bottom: 10px;
+        }
+
+        .empty p {
+            color: #667085;
+            font-size: 14px;
+            margin-bottom: 22px;
+        }
+
+        @media(max-width: 700px) {
+            .bike-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .top-section {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .bike-title {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="header">
+    <div class="logo">Smart<span>Ride.</span></div>
+    <a href="{% url 'owner_dashboard' %}">← Back to Dashboard</a>
+</header>
+
+<main class="container">
+
+    <section class="top-section">
+        <div>
+            <h1>My Bikes 🏍</h1>
+            <p>Manage and track all your listed bikes.</p>
+        </div>
+
+        <a href="{% url 'add_bike' %}" class="add-btn">
+            + Add New Bike
+        </a>
+    </section>
+
+    <section class="summary">
+        <p>Total Listed Bikes</p>
+        <h2>{{ total_bikes }}</h2>
+    </section>
+
+    {% if bikes %}
+
+        <section class="bike-grid">
+
+            {% for bike in bikes %}
+
+                <article class="bike-card">
+
+                    {% if bike.image %}
+                        <img
+                            src="{{ bike.image.url }}"
+                            alt="{{ bike.bike_name }}"
+                            class="bike-image"
+                        >
+                    {% else %}
+                        <div class="no-image">
+                            No Bike Image Available
+                        </div>
+                    {% endif %}
+
+                    <div class="bike-details">
+
+                        <div class="bike-title">
+                            <div>
+                                <h3>{{ bike.bike_name }}</h3>
+                                <p>{{ bike.brand }} · {{ bike.model_year }}</p>
+                            </div>
+
+                            {% if bike.approval_status == 'PENDING' %}
+                                <span class="status pending">PENDING</span>
+                            {% elif bike.approval_status == 'APPROVED' %}
+                                <span class="status approved">APPROVED</span>
+                            {% else %}
+                                <span class="status rejected">REJECTED</span>
+                            {% endif %}
+                        </div>
+
+                        <div class="bike-info">
+
+                            <div class="info-item">
+                                <p>Category</p>
+                                <h4>{{ bike.get_category_display }}</h4>
+                            </div>
+
+                            <div class="info-item">
+                                <p>Location</p>
+                                <h4>{{ bike.location }}</h4>
+                            </div>
+
+                            <div class="info-item">
+                                <p>Rent Per Day</p>
+                                <h4 class="price">₹{{ bike.rent_per_day }}</h4>
+                            </div>
+
+                            <div class="info-item">
+                                <p>Security Deposit</p>
+                                <h4>₹{{ bike.security_deposit }}</h4>
+                            </div>
+
+                            <div class="info-item">
+                                <p>Mileage</p>
+                                <h4>{{ bike.mileage }} KM/L</h4>
+                            </div>
+
+                            <div class="info-item">
+                                <p>Listing Status</p>
+                                <h4>
+                                    {% if bike.is_active %}
+                                        Active
+                                    {% else %}
+                                        Inactive
+                                    {% endif %}
+                                </h4>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+            {% endfor %}
+
+        </section>
+
+    {% else %}
+
+        <section class="empty">
+            <h2>No Bikes Listed Yet</h2>
+            <p>Start your rental business by adding your first bike.</p>
+            <a href="{% url 'add_bike' %}" class="add-btn">
+                Add Your First Bike
+            </a>
+        </section>
+
+    {% endif %}
+
+</main>
+
+</body>
+</html>

@@ -160,6 +160,36 @@ def owner_dashboard(request):
         context
     )
 
+#my bikess
+
+@login_required
+def my_bikes(request):
+
+    if request.user.is_superuser:
+        return redirect('/admin/')
+
+    if not hasattr(request.user, 'userprofile'):
+        return redirect('home')
+
+    if request.user.userprofile.role != 'OWNER':
+        return redirect_user(request.user)
+
+    bikes = Bike.objects.filter(
+        owner=request.user.userprofile
+    ).order_by('-created_at')
+
+    context = {
+        'bikes': bikes,
+        'total_bikes': bikes.count(),
+    }
+
+    return render(
+        request,
+        'accounts/my_bikes.html',
+        context
+    )
+
+
 
 # Customer Dashboard
 @login_required

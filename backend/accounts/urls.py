@@ -48,6 +48,7 @@ path(
     name='owner_rental_history'
 ),
 
+path('owner/profile/', views.owner_profile, name='owner_profile'),
 ]
 
 

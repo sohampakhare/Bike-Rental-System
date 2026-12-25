@@ -7,7 +7,7 @@ from django.db.models import Q,Sum
 from django.shortcuts import render, redirect, get_object_or_404
 
 from .models import UserProfile, Bike, Booking
-from .forms import RegisterForm, BikeForm, BookingForm
+from .forms import RegisterForm, BikeForm, BookingForm, OwnerProfileForm,UserUpdateForm
 from django.views.decorators.http import require_POST
 
 
@@ -565,3 +565,36 @@ def owner_rental_history(request):
         'accounts/owner_rental_history.html',
         context
     )
+
+@login_required
+def owner_profile(request):
+
+    if request.user.is_superuser:
+        return redirect('/admin/')
+
+    if not hasattr(request.user, 'userprofile'):
+        return redirect('home')
+
+    if request.user.userprofile.role != 'OWNER':
+        return redirect_user(request.user)
+
+    profile = request.user.userprofile
+
+    if request.method == 'POST':
+        user_form = UserUpdateForm(request.POST, instance=request.user)
+        profile_form = OwnerProfileForm(request.POST, instance=profile)
+
+        if user_form.is_valid() and profile_form.is_valid():
+            user_form.save()
+            profile_form.save()
+            return redirect('owner_profile')
+    else:
+        user_form = UserUpdateForm(instance=request.user)
+        profile_form = OwnerProfileForm(instance=profile)
+
+    context = {
+        'user_form': user_form,
+        'profile_form': profile_form,
+    }
+
+    return render(request, 'accounts/owner_profile.html', context)

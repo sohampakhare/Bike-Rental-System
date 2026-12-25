@@ -134,3 +134,31 @@ class BookingForm(forms.ModelForm):
             )
 
         return cleaned_data
+
+class OwnerProfileForm(forms.ModelForm):
+    class Meta:
+        model = UserProfile
+        fields = ['phone', 'address']
+        widgets = {
+            'phone': forms.TextInput(attrs={
+                'placeholder': 'Enter phone number'
+            }),
+            'address': forms.Textarea(attrs={
+                'placeholder': 'Enter your address',
+                'rows': 3
+            }),
+        }
+
+
+class UserUpdateForm(forms.ModelForm):
+    class Meta:
+        model = User
+        fields = ['username', 'email']
+        widgets = {
+            'username': forms.TextInput(attrs={
+                'placeholder': 'Enter username'
+            }),
+            'email': forms.EmailInput(attrs={
+                'placeholder': 'Enter email address'
+            }),
+        }

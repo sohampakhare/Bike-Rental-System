@@ -281,8 +281,8 @@
             <a href="{% url 'my_bikes' %}">🏍 &nbsp; My Bikes</a>
             <a href="{% url 'add_bike' %}">＋ &nbsp; Add New Bike</a>
             <a href="{% url 'owner_booking_requests' %}" class="active">▤ &nbsp; Booking Requests</a>
-            <a href="#history">◷ &nbsp; Rental History</a>
-            <a href="#profile">👤 &nbsp; My Profile</a>
+            <a href="{% url 'owner_rental_history' %}">◷ &nbsp; Rental History</a>
+            <a href="{% url 'owner_profile' %}">♙ &nbsp; My Profile</a>
         </nav>
 
         <div class="logout">

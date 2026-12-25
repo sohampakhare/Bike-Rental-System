@@ -1,17 +1,17 @@
 
 from django import forms
 from django.contrib.auth.models import User
-from .models import UserProfile
+from .models import UserProfile, Bike
 
 
 class RegisterForm(forms.ModelForm):
 
     password = forms.CharField(
-        widget=forms.PasswordInput
+        widget=forms.PasswordInput()
     )
 
     confirm_password = forms.CharField(
-        widget=forms.PasswordInput
+        widget=forms.PasswordInput()
     )
 
     role = forms.ChoiceField(
@@ -32,3 +32,57 @@ class RegisterForm(forms.ModelForm):
             raise forms.ValidationError("Passwords do not match.")
 
         return cleaned_data
+
+
+class BikeForm(forms.ModelForm):
+
+    class Meta:
+        model = Bike
+
+        fields = [
+            'bike_name',
+            'brand',
+            'category',
+            'model_year',
+            'mileage',
+            'rent_per_day',
+            'security_deposit',
+            'location',
+            'description',
+            'image',
+        ]
+
+        widgets = {
+            'bike_name': forms.TextInput(attrs={
+                'placeholder': 'e.g. Classic 350'
+            }),
+
+            'brand': forms.TextInput(attrs={
+                'placeholder': 'e.g. Royal Enfield'
+            }),
+
+            'model_year': forms.NumberInput(attrs={
+                'placeholder': 'e.g. 2024'
+            }),
+
+            'mileage': forms.NumberInput(attrs={
+                'placeholder': 'e.g. 35'
+            }),
+
+            'rent_per_day': forms.NumberInput(attrs={
+                'placeholder': 'e.g. 899'
+            }),
+
+            'security_deposit': forms.NumberInput(attrs={
+                'placeholder': 'e.g. 2000'
+            }),
+
+            'location': forms.TextInput(attrs={
+                'placeholder': 'e.g. Pune'
+            }),
+
+            'description': forms.Textarea(attrs={
+                'placeholder': 'Describe your bike...',
+                'rows': 4
+            }),
+        }

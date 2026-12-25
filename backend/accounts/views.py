@@ -6,6 +6,7 @@ from django.db import transaction
 from django.shortcuts import render, redirect
 from .models import UserProfile, Bike
 from django.db.models import Q
+from .forms import RegisterForm, BikeForm
 
 from .forms import RegisterForm
 from .models import UserProfile
@@ -134,7 +135,6 @@ def user_logout(request):
 # Owner Dashboard
 @login_required
 def owner_dashboard(request):
-
     if request.user.is_superuser:
         return redirect('/admin/')
 
@@ -144,7 +144,21 @@ def owner_dashboard(request):
     if request.user.userprofile.role != 'OWNER':
         return redirect_user(request.user)
 
-    return render(request, 'accounts/owner_dashboard.html')
+    owner_bikes = Bike.objects.filter(owner=request.user.userprofile)
+
+    context = {
+        'total_bikes': owner_bikes.count(),
+        'active_bikes': owner_bikes.filter(
+            is_active=True,
+            approval_status='APPROVED'
+        ).count(),
+    }
+
+    return render(
+        request,
+        'accounts/owner_dashboard.html',
+        context
+    )
 
 
 # Customer Dashboard
@@ -161,3 +175,39 @@ def customer_dashboard(request):
         return redirect_user(request.user)
 
     return render(request, 'accounts/customer_dashboard.html')
+
+#add ne bike
+@login_required
+def add_bike(request):
+
+    if request.user.is_superuser:
+        return redirect('/admin/')
+
+    if not hasattr(request.user, 'userprofile'):
+        return redirect('home')
+
+    if request.user.userprofile.role != 'OWNER':
+        return redirect_user(request.user)
+
+    if request.method == 'POST':
+        form = BikeForm(request.POST, request.FILES)
+
+        if form.is_valid():
+            bike = form.save(commit=False)
+
+            bike.owner = request.user.userprofile
+            bike.approval_status = 'PENDING'
+            bike.is_active = True
+
+            bike.save()
+
+            return redirect('owner_dashboard')
+
+    else:
+        form = BikeForm()
+
+    return render(
+        request,
+        'accounts/add_bike.html',
+        {'form': form}
+    )

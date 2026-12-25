@@ -1,28 +1,355 @@
+```html
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Owner Dashboard</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Owner Dashboard | SmartRide</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #F7F8FA;
+            color: #101828;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 250px;
+            background: #101828;
+            color: white;
+            padding: 30px 20px;
+            position: fixed;
+            height: 100vh;
+        }
+
+        .logo {
+            font-size: 23px;
+            font-weight: 800;
+            margin-bottom: 45px;
+        }
+
+        .logo span {
+            color: #FF6B35;
+        }
+
+        .nav-title {
+            color: #98A2B3;
+            font-size: 11px;
+            margin-bottom: 15px;
+            letter-spacing: 1px;
+        }
+
+        .nav a {
+            display: block;
+            padding: 13px 15px;
+            color: #D0D5DD;
+            text-decoration: none;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .nav a.active,
+        .nav a:hover {
+            background: #FF6B35;
+            color: white;
+        }
+
+        .logout {
+            position: absolute;
+            bottom: 30px;
+            left: 20px;
+            right: 20px;
+        }
+
+        .logout a {
+            display: block;
+            padding: 12px;
+            color: #FF8A65;
+            text-decoration: none;
+            border: 1px solid #344054;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        /* Main */
+        .main {
+            margin-left: 250px;
+            width: calc(100% - 250px);
+            padding: 35px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 35px;
+        }
+
+        .topbar h1 {
+            font-size: 26px;
+            font-weight: 800;
+        }
+
+        .topbar p {
+            color: #667085;
+            margin-top: 7px;
+            font-size: 14px;
+        }
+
+        .profile {
+            background: white;
+            padding: 12px 18px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .welcome {
+            background: #101828;
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+
+        .welcome h2 {
+            font-size: 23px;
+            margin-bottom: 10px;
+        }
+
+        .welcome p {
+            color: #D0D5DD;
+            font-size: 14px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 35px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 24px;
+            border-radius: 13px;
+            border: 1px solid #EAECF0;
+        }
+
+        .stat-card p {
+            color: #667085;
+            font-size: 13px;
+            margin-bottom: 15px;
+        }
+
+        .stat-card h2 {
+            font-size: 28px;
+            font-weight: 800;
+        }
+
+        .stat-icon {
+            color: #FF6B35;
+            font-size: 22px;
+            margin-bottom: 12px;
+        }
+
+        .section-title {
+            font-size: 19px;
+            font-weight: 700;
+            margin-bottom: 18px;
+        }
+
+        .actions {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .action-card {
+            background: white;
+            padding: 24px;
+            border: 1px solid #EAECF0;
+            border-radius: 13px;
+        }
+
+        .action-card h3 {
+            font-size: 16px;
+            margin-bottom: 9px;
+        }
+
+        .action-card p {
+            color: #667085;
+            font-size: 13px;
+            line-height: 1.6;
+            margin-bottom: 18px;
+        }
+
+        .action-card a {
+            display: inline-block;
+            background: #FF6B35;
+            color: white;
+            text-decoration: none;
+            padding: 10px 17px;
+            border-radius: 7px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .action-card a:hover {
+            background: #e95625;
+        }
+
+        @media(max-width: 1000px) {
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media(max-width: 650px) {
+            .sidebar {
+                width: 190px;
+            }
+
+            .main {
+                margin-left: 190px;
+                width: calc(100% - 190px);
+                padding: 20px;
+            }
+
+            .stats,
+            .actions {
+                grid-template-columns: 1fr;
+            }
+
+            .topbar {
+                align-items: flex-start;
+                gap: 15px;
+                flex-direction: column;
+            }
+        }
+    </style>
 </head>
+
 <body>
 
-    <h1>Welcome, Bike Owner!</h1>
+<div class="layout">
 
-    <h2>Owner Dashboard</h2>
+    <aside class="sidebar">
 
-    <p>Manage your bikes and rental bookings.</p>
+        <div class="logo">Smart<span>Ride.</span></div>
 
-    <hr>
+        <p class="nav-title">OWNER MENU</p>
 
-    <h3>My Activities</h3>
+        <nav class="nav">
+            <a href="/owner-dashboard/" class="active">▦ &nbsp; Dashboard</a>
+            <a href="#my-bikes">🏍 &nbsp; My Bikes</a>
+            <a href="#add-bike">＋ &nbsp; Add New Bike</a>
+            <a href="#bookings">▤ &nbsp; Booking Requests</a>
+            <a href="#history">◷ &nbsp; Rental History</a>
+            <a href="#profile">👤 &nbsp; My Profile</a>
+        </nav>
 
-    <ul>
-        <li><a href="#">Add New Bike</a></li>
-        <li><a href="#">My Bikes</a></li>
-        <li><a href="#">Booking Requests</a></li>
-        <li><a href="#">Rental History</a></li>
-    </ul>
+        <div class="logout">
+            <a href="/logout/">↪ &nbsp; Logout</a>
+        </div>
 
-    <a href="/logout/">Logout</a>
+    </aside>
+
+    <main class="main">
+
+        <header class="topbar">
+            <div>
+                <h1>Owner Dashboard</h1>
+                <p>Manage your bikes and rental activities.</p>
+            </div>
+
+            <div class="profile">
+                👤 {{ request.user.username }}
+            </div>
+        </header>
+
+        <section class="welcome">
+            <h2>Welcome, {{ request.user.username }}! 👋</h2>
+            <p>Manage your bike listings, track bookings and grow your rental business.</p>
+        </section>
+
+        <section class="stats">
+
+            <div class="stat-card">
+                <div class="stat-icon">🏍</div>
+                <p>Total Bikes</p>
+                <h2>{{ total_bikes }}</h2>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">✓</div>
+                <p>Active Bikes</p>
+                <h2>{{ active_bikes }}</h2>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">▤</div>
+                <p>Booking Requests</p>
+                <h2>0</h2>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">₹</div>
+                <p>Total Earnings</p>
+                <h2>₹0</h2>
+            </div>
+
+        </section>
+
+        <h2 class="section-title">Manage Your Activities</h2>
+
+        <section class="actions">
+
+            <div class="action-card" id="add-bike">
+                <h3>🏍 Add New Bike</h3>
+                <p>List your bike with its details, rental price and photos.</p>
+                <a href="{% url 'add_bike' %}">Add Bike →</a>
+            </div>
+
+            <div class="action-card" id="my-bikes">
+                <h3>▣ My Bikes</h3>
+                <p>View and manage all your listed bikes.</p>
+                <a href="#">View Bikes →</a>
+            </div>
+
+            <div class="action-card" id="bookings">
+                <h3>▤ Booking Requests</h3>
+                <p>Review customer requests and manage rental bookings.</p>
+                <a href="#">View Requests →</a>
+            </div>
+
+            <div class="action-card" id="history">
+                <h3>◷ Rental History</h3>
+                <p>Check your previous and completed rentals.</p>
+                <a href="#">View History →</a>
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
 
 </body>
 </html>
+```

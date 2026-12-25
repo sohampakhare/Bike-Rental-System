@@ -1,0 +1,341 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add New Bike | SmartRide</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #F7F8FA;
+            color: #101828;
+        }
+
+        .header {
+            background: #101828;
+            padding: 20px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+        }
+
+        .logo {
+            font-size: 23px;
+            font-weight: 800;
+        }
+
+        .logo span {
+            color: #FF6B35;
+        }
+
+        .header a {
+            color: white;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .heading {
+            margin-bottom: 25px;
+        }
+
+        .heading h1 {
+            font-size: 28px;
+            margin-bottom: 9px;
+        }
+
+        .heading p {
+            color: #667085;
+            font-size: 14px;
+        }
+
+        .form-card {
+            background: white;
+            padding: 35px;
+            border-radius: 15px;
+            border: 1px solid #EAECF0;
+        }
+
+        .form-section {
+            margin-bottom: 30px;
+        }
+
+        .form-section h2 {
+            font-size: 17px;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #EAECF0;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .field.full {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid #D0D5DD;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 13px;
+            outline: none;
+            background: white;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: #FF6B35;
+            box-shadow: 0 0 0 3px #FF6B3520;
+        }
+
+        input[type="file"] {
+            background: #F9FAFB;
+        }
+
+        .help {
+            font-size: 11px;
+            color: #667085;
+        }
+
+        .error {
+            color: #D92D20;
+            font-size: 12px;
+        }
+
+        .error-list {
+            color: #D92D20;
+            font-size: 13px;
+            margin-bottom: 15px;
+        }
+
+        .notice {
+            background: #FFF4ED;
+            color: #B54708;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 13px;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+
+        .buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 12px 22px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .cancel {
+            color: #344054;
+            background: white;
+            border: 1px solid #D0D5DD;
+        }
+
+        .submit {
+            color: white;
+            background: #FF6B35;
+            border: none;
+        }
+
+        .submit:hover {
+            background: #E95625;
+        }
+
+        @media(max-width: 600px) {
+            .form-card {
+                padding: 22px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .field.full {
+                grid-column: auto;
+            }
+
+            .heading h1 {
+                font-size: 23px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="header">
+    <div class="logo">Smart<span>Ride.</span></div>
+    <a href="{% url 'owner_dashboard' %}">← Back to Dashboard</a>
+</header>
+
+<div class="container">
+
+    <div class="heading">
+        <h1>Add New Bike 🏍</h1>
+        <p>List your bike and start earning through rentals.</p>
+    </div>
+
+    <div class="form-card">
+
+        <div class="notice">
+            Your bike will be submitted for Admin approval.
+            It will appear on the Home Page only after approval.
+        </div>
+
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="error-list">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <div class="form-section">
+                <h2>01. Bike Information</h2>
+
+                <div class="form-grid">
+
+                    <div class="field">
+                        <label>Bike Name *</label>
+                        {{ form.bike_name }}
+                        <span class="error">{{ form.bike_name.errors }}</span>
+                    </div>
+
+                    <div class="field">
+                        <label>Brand *</label>
+                        {{ form.brand }}
+                        <span class="error">{{ form.brand.errors }}</span>
+                    </div>
+
+                    <div class="field">
+                        <label>Category *</label>
+                        {{ form.category }}
+                        <span class="error">{{ form.category.errors }}</span>
+                    </div>
+
+                    <div class="field">
+                        <label>Model Year *</label>
+                        {{ form.model_year }}
+                        <span class="error">{{ form.model_year.errors }}</span>
+                    </div>
+
+                    <div class="field">
+                        <label>Mileage (KM/L) *</label>
+                        {{ form.mileage }}
+                        <span class="error">{{ form.mileage.errors }}</span>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h2>02. Rental Pricing</h2>
+
+                <div class="form-grid">
+
+                    <div class="field">
+                        <label>Rent Per Day (₹) *</label>
+                        {{ form.rent_per_day }}
+                        <span class="error">{{ form.rent_per_day.errors }}</span>
+                    </div>
+
+                    <div class="field">
+                        <label>Security Deposit (₹) *</label>
+                        {{ form.security_deposit }}
+                        <span class="error">{{ form.security_deposit.errors }}</span>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h2>03. Location & Description</h2>
+
+                <div class="form-grid">
+
+                    <div class="field full">
+                        <label>Bike Location *</label>
+                        {{ form.location }}
+                        <span class="error">{{ form.location.errors }}</span>
+                    </div>
+
+                    <div class="field full">
+                        <label>Bike Description *</label>
+                        {{ form.description }}
+                        <span class="error">{{ form.description.errors }}</span>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h2>04. Bike Photo</h2>
+
+                <div class="field">
+                    <label>Upload Bike Image</label>
+                    {{ form.image }}
+                    <span class="help">Select a clear photo of your bike.</span>
+                    <span class="error">{{ form.image.errors }}</span>
+                </div>
+            </div>
+
+            <div class="buttons">
+                <a href="{% url 'owner_dashboard' %}" class="btn cancel">
+                    Cancel
+                </a>
+
+                <button type="submit" class="btn submit">
+                    Submit for Approval →
+                </button>
+            </div>
+
+        </form>
+
+    </div>
+</div>
+
+</body>
+</html>
+```

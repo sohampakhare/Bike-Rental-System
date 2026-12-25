@@ -598,3 +598,89 @@ def owner_profile(request):
     }
 
     return render(request, 'accounts/owner_profile.html', context)
+
+@login_required
+def customer_profile(request):
+
+    if request.user.is_superuser:
+        return redirect('/admin/')
+
+    if not hasattr(request.user, 'userprofile'):
+        return redirect('home')
+
+    if request.user.userprofile.role != 'CUSTOMER':
+        return redirect_user(request.user)
+
+    profile = request.user.userprofile
+
+    if request.method == 'POST':
+        user_form = UserUpdateForm(request.POST, instance=request.user)
+        profile_form = OwnerProfileForm(request.POST, instance=profile)
+
+        if user_form.is_valid() and profile_form.is_valid():
+            user_form.save()
+            profile_form.save()
+            return redirect('customer_profile')
+    else:
+        user_form = UserUpdateForm(instance=request.user)
+        profile_form = OwnerProfileForm(instance=profile)
+
+    context = {
+        'user_form': user_form,
+        'profile_form': profile_form,
+    }
+
+    return render(request, 'accounts/customer_profile.html', context)
+
+@login_required
+def customer_bookings(request):
+
+    if request.user.is_superuser:
+        return redirect('/admin/')
+
+    if not hasattr(request.user, 'userprofile'):
+        return redirect('home')
+
+    if request.user.userprofile.role != 'CUSTOMER':
+        return redirect_user(request.user)
+
+    bookings = Booking.objects.filter(
+        customer=request.user.userprofile
+    ).select_related(
+        'bike', 'bike__owner'
+    ).order_by('-created_at')
+
+    context = {
+        'bookings': bookings,
+        'total_bookings': bookings.count(),
+        'pending_bookings': bookings.filter(status='PENDING').count(),
+        'confirmed_bookings': bookings.filter(status='CONFIRMED').count(),
+        'completed_bookings': bookings.filter(status='COMPLETED').count(),
+    }
+
+    return render(request, 'accounts/customer_bookings.html', context)
+
+@login_required
+@require_POST
+def cancel_booking(request, pk):
+
+    if request.user.is_superuser:
+        return redirect('/admin/')
+
+    if not hasattr(request.user, 'userprofile'):
+        return redirect('home')
+
+    if request.user.userprofile.role != 'CUSTOMER':
+        return redirect_user(request.user)
+
+    booking = get_object_or_404(
+        Booking,
+        pk=pk,
+        customer=request.user.userprofile
+    )
+
+    if booking.status == 'PENDING':
+        booking.status = 'CANCELLED'
+        booking.save(update_fields=['status'])
+
+    return redirect('customer_bookings')

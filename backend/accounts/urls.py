@@ -49,6 +49,9 @@ path(
 ),
 
 path('owner/profile/', views.owner_profile, name='owner_profile'),
+path('customer/profile/', views.customer_profile, name='customer_profile'),
+path('customer/bookings/', views.customer_bookings, name='customer_bookings'),
+path('customer/booking/<int:pk>/cancel/', views.cancel_booking,  name='cancel_booking'),
 ]
 
 

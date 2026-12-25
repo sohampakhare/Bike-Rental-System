@@ -1,0 +1,205 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile | SmartRide</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #F7F8FA;
+            color: #101828;
+        }
+
+        .sidebar {
+            width: 250px;
+            height: 100vh;
+            background: #101828;
+            color: white;
+            position: fixed;
+            padding: 30px 20px;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 40px;
+        }
+
+        .logo span { color: #FF6B35; }
+
+        .sidebar a {
+            display: block;
+            color: #D0D5DD;
+            text-decoration: none;
+            padding: 14px;
+            margin: 6px 0;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: #FF6B35;
+            color: white;
+        }
+
+        .main {
+            margin-left: 250px;
+            padding: 40px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .topbar h1 { font-size: 28px; }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 14px;
+            max-width: 750px;
+            box-shadow: 0 4px 15px rgba(16,24,40,0.05);
+        }
+
+        .card h2 {
+            font-size: 20px;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #667085;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        .form-group { margin-bottom: 20px; }
+
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #D0D5DD;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 14px;
+            outline: none;
+        }
+
+        input:focus, textarea:focus {
+            border-color: #FF6B35;
+        }
+
+        textarea { resize: vertical; }
+
+        .save-btn {
+            background: #FF6B35;
+            color: white;
+            border: none;
+            padding: 13px 25px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .save-btn:hover { background: #E85A25; }
+
+        .errorlist {
+            color: #D92D20;
+            font-size: 13px;
+            margin-top: 5px;
+            list-style: none;
+        }
+
+        @media(max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+            }
+            .main {
+                margin-left: 0;
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+    <div class="logo">Smart<span>Ride</span></div>
+
+    <a href="{% url 'customer_dashboard' %}">▦ &nbsp; Dashboard</a>
+    <a href="{% url 'home' %}">🏍 &nbsp; Browse Bikes</a>
+    <a href="{% url 'customer_profile' %}" class="active">♙ &nbsp; My Profile</a>
+    <a href="{% url 'logout' %}">↪ &nbsp; Logout</a>
+</aside>
+
+<main class="main">
+
+    <div class="topbar">
+        <h1>My Profile</h1>
+        <span>Welcome, {{ request.user.username }}</span>
+    </div>
+
+    <div class="card">
+        <h2>Personal Information</h2>
+        <p class="subtitle">View and update your account details.</p>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label>Username</label>
+                {{ user_form.username }}
+                {{ user_form.username.errors }}
+            </div>
+
+            <div class="form-group">
+                <label>Email Address</label>
+                {{ user_form.email }}
+                {{ user_form.email.errors }}
+            </div>
+
+            <div class="form-group">
+                <label>Phone Number</label>
+                {{ profile_form.phone }}
+                {{ profile_form.phone.errors }}
+            </div>
+
+            <div class="form-group">
+                <label>Address</label>
+                {{ profile_form.address }}
+                {{ profile_form.address.errors }}
+            </div>
+
+            {{ user_form.non_field_errors }}
+            {{ profile_form.non_field_errors }}
+
+            <button type="submit" class="save-btn">
+                Save Changes →
+            </button>
+        </form>
+    </div>
+
+</main>
+
+</body>
+</html>

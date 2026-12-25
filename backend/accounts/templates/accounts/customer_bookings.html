@@ -1,0 +1,415 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Bookings | SmartRide</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #F7F8FA;
+            color: #101828;
+        }
+
+        .sidebar {
+            width: 250px;
+            height: 100vh;
+            background: #101828;
+            color: white;
+            position: fixed;
+            padding: 30px 20px;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 40px;
+        }
+
+        .logo span {
+            color: #FF6B35;
+        }
+
+        .sidebar a {
+            display: block;
+            color: #D0D5DD;
+            text-decoration: none;
+            padding: 14px;
+            margin: 6px 0;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: #FF6B35;
+            color: white;
+        }
+
+        .main {
+            margin-left: 250px;
+            padding: 40px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .topbar h1 {
+            font-size: 28px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(16,24,40,0.04);
+        }
+
+        .stat-card p {
+            color: #667085;
+            font-size: 13px;
+            margin-bottom: 12px;
+        }
+
+        .stat-card h2 {
+            font-size: 26px;
+        }
+
+        .booking-card {
+            background: white;
+            padding: 25px;
+            border-radius: 14px;
+            margin-bottom: 18px;
+            box-shadow: 0 4px 15px rgba(16,24,40,0.04);
+        }
+
+        .booking-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .booking-header h3 {
+            font-size: 18px;
+        }
+
+        .status {
+            padding: 7px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .PENDING {
+            background: #FFF4CC;
+            color: #946200;
+        }
+
+        .CONFIRMED {
+            background: #D1FADF;
+            color: #027A48;
+        }
+
+        .REJECTED {
+            background: #FEE4E2;
+            color: #B42318;
+        }
+
+        .CANCELLED {
+            background: #EAECF0;
+            color: #475467;
+        }
+
+        .COMPLETED {
+            background: #D1E9FF;
+            color: #175CD3;
+        }
+
+        .details {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+        }
+
+        .detail p {
+            color: #667085;
+            font-size: 12px;
+            margin-bottom: 7px;
+        }
+
+        .detail strong {
+            font-size: 14px;
+        }
+
+        .cancel-btn {
+            background: #D92D20;
+            color: white;
+            border: none;
+            padding: 11px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            margin-top: 25px;
+        }
+
+        .cancel-btn:hover {
+            background: #B42318;
+        }
+
+        .empty {
+            background: white;
+            padding: 50px 20px;
+            text-align: center;
+            border-radius: 14px;
+            color: #667085;
+        }
+
+        .empty h3 {
+            color: #101828;
+            margin-bottom: 10px;
+        }
+
+        .browse-btn {
+            display: inline-block;
+            margin-top: 18px;
+            background: #FF6B35;
+            color: white;
+            text-decoration: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        @media(max-width: 1000px) {
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media(max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 20px;
+            }
+
+            .details {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media(max-width: 480px) {
+            .stats,
+            .details {
+                grid-template-columns: 1fr;
+            }
+
+            .booking-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+
+    <div class="logo">Smart<span>Ride</span></div>
+
+    <a href="{% url 'customer_dashboard' %}">
+        ▦ &nbsp; Dashboard
+    </a>
+
+    <a href="{% url 'home' %}">
+        🏍 &nbsp; Browse Bikes
+    </a>
+
+    <a href="{% url 'customer_bookings' %}" class="active">
+        📅 &nbsp; My Bookings
+    </a>
+
+    <a href="{% url 'customer_profile' %}">
+        ♙ &nbsp; My Profile
+    </a>
+
+    <a href="{% url 'logout' %}">
+        ↪ &nbsp; Logout
+    </a>
+
+</aside>
+
+<main class="main">
+
+    <div class="topbar">
+        <h1>My Bookings</h1>
+        <span>Welcome, {{ request.user.username }}</span>
+    </div>
+
+    <!-- Booking Statistics -->
+
+    <div class="stats">
+
+        <div class="stat-card">
+            <p>Total Bookings</p>
+            <h2>{{ total_bookings }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Pending</p>
+            <h2>{{ pending_bookings }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Confirmed</p>
+            <h2>{{ confirmed_bookings }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Completed</p>
+            <h2>{{ completed_bookings }}</h2>
+        </div>
+
+    </div>
+
+    <h2 style="font-size:20px; margin-bottom:20px;">
+        Booking Details
+    </h2>
+
+    {% for booking in bookings %}
+
+        <div class="booking-card">
+
+            <div class="booking-header">
+
+                <h3>
+                    {{ booking.bike.brand }}
+                    {{ booking.bike.bike_name }}
+                </h3>
+
+                <span class="status {{ booking.status }}">
+                    {{ booking.get_status_display }}
+                </span>
+
+            </div>
+
+            <div class="details">
+
+                <div class="detail">
+                    <p>Booking ID</p>
+                    <strong>#{{ booking.id }}</strong>
+                </div>
+
+                <div class="detail">
+                    <p>Pickup Date</p>
+                    <strong>{{ booking.start_date|date:"d M Y" }}</strong>
+                </div>
+
+                <div class="detail">
+                    <p>Return Date</p>
+                    <strong>{{ booking.end_date|date:"d M Y" }}</strong>
+                </div>
+
+                <div class="detail">
+                    <p>Rental Days</p>
+                    <strong>{{ booking.total_days }} Days</strong>
+                </div>
+
+                <div class="detail">
+                    <p>Rent Amount</p>
+                    <strong>₹{{ booking.rent_amount|floatformat:2 }}</strong>
+                </div>
+
+                <div class="detail">
+                    <p>Security Deposit</p>
+                    <strong>₹{{ booking.security_deposit|floatformat:2 }}</strong>
+                </div>
+
+                <div class="detail">
+                    <p>Total Amount</p>
+                    <strong>₹{{ booking.total_amount|floatformat:2 }}</strong>
+                </div>
+
+                <div class="detail">
+                    <p>Bike Location</p>
+                    <strong>{{ booking.bike.location }}</strong>
+                </div>
+
+                <div class="detail">
+                    <p>Booking Date</p>
+                    <strong>{{ booking.created_at|date:"d M Y" }}</strong>
+                </div>
+
+            </div>
+
+            <!-- Cancel Booking Button -->
+
+            {% if booking.status == 'PENDING' %}
+
+                <form method="POST"
+                      action="{% url 'cancel_booking' booking.pk %}"
+                      onsubmit="return confirm('Are you sure you want to cancel this booking?');">
+
+                    {% csrf_token %}
+
+                    <button type="submit" class="cancel-btn">
+                        Cancel Booking
+                    </button>
+
+                </form>
+
+            {% endif %}
+
+        </div>
+
+    {% empty %}
+
+        <div class="empty">
+
+            <h3>No Bookings Yet</h3>
+
+            <p>You haven't booked any bikes yet.</p>
+
+            <a href="{% url 'home' %}" class="browse-btn">
+                Browse Bikes →
+            </a>
+
+        </div>
+
+    {% endfor %}
+
+</main>
+
+</body>
+</html>
